@@ -37,13 +37,7 @@ function taskPageWithoutPwa(): Plugin {
 }
 
 export default defineConfig({
-  // The build's version as a string constant (Settings → About's Version row): a
-  // `define` rather than an import of package.json, which would put its scripts and
-  // devDependencies in the bundle and the workbench test's way.
   define: {
-    __APP_VERSION__: JSON.stringify(
-      JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version,
-    ),
     __APP_KEYS__: JSON.stringify(signing.keys.map((k: { spki: string }) => k.spki)),
     __OFFICIAL_KEYS__: JSON.stringify(signing.official),
   },
@@ -110,7 +104,7 @@ export default defineConfig({
         // offline. It passed Workbox's default limit of 2 MiB per file on 2026-11-13,
         // and a file over the limit fails the build instead of being left out.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        // A classic worker, so importScripts('push-sw.js') keeps working.
+        // A classic worker: no module syntax, so every browser that runs the app runs it.
         rollupFormat: 'iife',
       },
     }),

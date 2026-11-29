@@ -1780,6 +1780,10 @@
     "channels_disabled": [
       "listed"
     ],
+    "clock_skew": [
+      "400",
+      "listed"
+    ],
     "confirmation_mismatch": [
       "400",
       "listed"
@@ -2211,6 +2215,14 @@
       "403",
       "listed"
     ],
+    "relay-off": [
+      "403",
+      "listed"
+    ],
+    "relay-unreachable": [
+      "502",
+      "listed"
+    ],
     "reset_invalid": [
       "404",
       "listed"
@@ -2265,6 +2277,10 @@
     ],
     "sso_required": [
       "403",
+      "listed"
+    ],
+    "stale_ciphertext": [
+      "409",
       "listed"
     ],
     "stt_not_configured": [
@@ -4154,6 +4170,9 @@
         "200"
       ]
     },
+    "DELETE /api/v1/push/apple/{id}": {
+      "policy": "signed-in.session-only"
+    },
     "DELETE /api/v1/push/subscriptions/{id}": {
       "policy": "signed-in"
     },
@@ -5009,7 +5028,9 @@
         "jobs[].id": "string",
         "jobs[].message": "string",
         "jobs[].options": "object",
+        "jobs[].options.clientToken": "string",
         "jobs[].options.columns": "object",
+        "jobs[].options.content": "string",
         "jobs[].options.duplicates": "string",
         "jobs[].options.errors": "string",
         "jobs[].options.existing": "string",
@@ -5021,6 +5042,7 @@
         "jobs[].status": "string",
         "jobs[].totals": "object",
         "jobs[].totals.attachments": "number",
+        "jobs[].totals.comments": "number",
         "jobs[].totals.create": "number",
         "jobs[].totals.deadlines": "number",
         "jobs[].totals.entities": "number",
@@ -5065,7 +5087,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -5077,6 +5101,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -5102,6 +5127,19 @@
         "job.viewHints": "array",
         "job.viewHints[].projectId": "string",
         "job.viewHints[].view": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/import/jobs/{id}/items": {
+      "policy": "signed-in",
+      "response": {
+        "items": "array",
+        "items[].action": "string",
+        "items[].entity": "string",
+        "items[].entityId": "string",
+        "items[].sourceId": "string"
       },
       "statuses": [
         "200"
@@ -6206,6 +6244,36 @@
         "200"
       ]
     },
+    "GET /api/v1/push/apple/due": {
+      "policy": "public",
+      "response": {
+        "reminders": "array",
+        "reminders[].fireAt": "number",
+        "reminders[].id": "string",
+        "reminders[].taskId": "string",
+        "reminders[].title": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/push/apple/status": {
+      "policy": "signed-in.session-only",
+      "response": {
+        "registration": "object",
+        "registration.expiresAt": "number",
+        "registration.failures": "number",
+        "registration.id": "string",
+        "registration.relayUnreachable": "boolean",
+        "relay": "object",
+        "relay.error": "string",
+        "relay.protocol": "number",
+        "relay.reached": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/push/vapid-key": {
       "policy": "signed-in",
       "response": {
@@ -6736,6 +6804,9 @@
       ]
     },
     "GET /api/v1/settings/project-invites": {
+      "policy": "signed-in"
+    },
+    "GET /api/v1/settings/push/apple-relay": {
       "policy": "signed-in"
     },
     "GET /api/v1/settings/smtp": {
@@ -9165,7 +9236,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -9177,6 +9250,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -9221,7 +9295,9 @@
         "job.id": "string",
         "job.message": "string",
         "job.options": "object",
+        "job.options.clientToken": "string",
         "job.options.columns": "object",
+        "job.options.content": "string",
         "job.options.duplicates": "string",
         "job.options.errors": "string",
         "job.options.existing": "string",
@@ -9233,6 +9309,7 @@
         "job.status": "string",
         "job.totals": "object",
         "job.totals.attachments": "number",
+        "job.totals.comments": "number",
         "job.totals.create": "number",
         "job.totals.deadlines": "number",
         "job.totals.entities": "number",
@@ -9275,7 +9352,9 @@
         "format": "string",
         "notes": "array",
         "options": "object",
+        "options.clientToken": "string",
         "options.columns": "object",
+        "options.content": "string",
         "options.duplicates": "string",
         "options.errors": "string",
         "options.existing": "string",
@@ -9298,6 +9377,7 @@
         "template.day": "string",
         "totals": "object",
         "totals.attachments": "number",
+        "totals.comments": "number",
         "totals.create": "number",
         "totals.deadlines": "number",
         "totals.entities": "number",
@@ -10489,6 +10569,27 @@
       },
       "statuses": [
         "200"
+      ]
+    },
+    "POST /api/v1/push/apple": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "deviceId": "string",
+        "dueToken": "string",
+        "environment": "string",
+        "includeContent": "boolean",
+        "token": "string"
+      },
+      "response": {
+        "registration": "object",
+        "registration.createdAt": "number",
+        "registration.deviceId": "string",
+        "registration.expiresAt": "number",
+        "registration.id": "string",
+        "registration.includeContent": "boolean"
+      },
+      "statuses": [
+        "201"
       ]
     },
     "POST /api/v1/push/subscriptions": {
@@ -12054,6 +12155,19 @@
         "200"
       ]
     },
+    "PUT /api/v1/push/apple/{id}/schedule": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "cursor": "number|null?",
+        "until": "number|null?"
+      },
+      "response": {
+        "renew": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PUT /api/v1/relay/devices/{device}": {
       "policy": "signed-in.session-only.recent",
       "request": {
@@ -12275,6 +12389,22 @@
     },
     "PUT /api/v1/settings/project-invites": {
       "policy": "owner-only"
+    },
+    "PUT /api/v1/settings/push/apple-relay": {
+      "policy": "owner-only"
+    },
+    "PUT /api/v1/settings/push/apple-relay/url": {
+      "policy": "owner-only",
+      "request": {
+        "url": "string|null?"
+      },
+      "response": {
+        "url": "string",
+        "urlFixedBy": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/settings/row-click": {
       "policy": "owner-only",

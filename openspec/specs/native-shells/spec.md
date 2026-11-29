@@ -52,7 +52,7 @@ On first start, and whenever no server is configured, a shell SHALL show a scree
 - **THEN** the shell forgets the old server's storage, scheduled reminders and widget data, and shows the first-run screen
 
 ### Requirement: Offline start
-Once the web app has been loaded once, a shell SHALL open offline and show the app from the service worker's precache with the local data, like the installed web app. Where that origin cannot install a service worker (plain http other than localhost), the shell SHALL keep the same precache itself after a successful load and open from that copy. The first start SHALL need the network and SHALL say so when it is missing.
+Once the web app has been loaded once, a shell SHALL open offline and show the app from the service worker's precache with the local data, like the installed web app. Where that origin cannot install a service worker (plain http other than localhost), the shell SHALL keep the same precache itself after a successful load and open from that copy. The Android shell SHALL count a server that does not answer at all while its launch screen shows (a home address seen from another network) as unreachable after a few seconds, and at the latest when the launch screen's cap is reached: it SHALL then open from its copy, with the launch screen staying until the copy's page can be drawn, or show its error screen when it has none, and SHALL NOT leave an empty web view while the system waits for the connection. The first start SHALL need the network and SHALL say so when it is missing.
 
 #### Scenario: Opened in flight mode
 - **WHEN** the user has used the Android app before and opens it with no network
@@ -61,6 +61,14 @@ Once the web app has been loaded once, a shell SHALL open offline and show the a
 #### Scenario: Server on the local network switched off
 - **WHEN** the user has opened the Android app on `http://192.168.1.20:8080` and opens it again with that server switched off
 - **THEN** the Today list shows the locally stored tasks, and the sync indicator reads offline
+
+#### Scenario: Home address away from home
+- **WHEN** the user has opened the Android app on `http://192.168.1.20:8080` and opens it again on mobile data, where that address never answers
+- **THEN** within a few seconds the launch screen gives way to the Today list with the locally stored tasks, the sync indicator reads offline, and no empty screen shows in between
+
+#### Scenario: Home address away from home without a copy
+- **WHEN** the Android app has no copy of the web app and its server's address does not answer
+- **THEN** when the launch screen's five seconds are up, the screen says the server can't be reached, with Try again and Change server
 
 #### Scenario: First start offline
 - **WHEN** the app is opened for the first time with no network
@@ -486,7 +494,7 @@ A shell that runs the web app in the background MAY offer the bridge capability 
 - **THEN** the run ends at its limit, as before
 
 ### Requirement: Launch screen until the page shows
-A shell SHALL open on a launch screen in the web app's default canvas colour, light or dark with the phone's appearance, and SHALL keep it until the shell has something to show: the page of the server ready to be drawn (in a shell that lists `first-paint`, the web app's first drawn frame; otherwise the end of the page's load), a sign-in page, an error screen or a dialog of the shell. Between the launch screen and what follows, the shell SHALL NOT show an empty web view. On Android the launch screen SHALL carry the app's icon. The launch screen SHALL NOT outlast five seconds from the start of the load: after that the shell shows the web view with whatever it has, so a slow server still gets the screens it had. The bar colour and icons the shell remembers from the last run (see "System bars follow the app's theme") SHALL appear together with the page, not over the launch screen. The launch screen SHALL need no dependency and no permission. This is presentation only: it reads and writes no task data, works the same offline (a start from the stored copy ends it like any page), and changes nothing that syncs.
+A shell SHALL open on a launch screen in the web app's default canvas colour, light or dark with the phone's appearance, and SHALL keep it until the shell has something to show: the page of the server ready to be drawn (in a shell that lists `first-paint`, the web app's first drawn frame; otherwise the end of the page's load), a sign-in page, an error screen or a dialog of the shell. Between the launch screen and what follows, the shell SHALL NOT show an empty web view. On Android the launch screen SHALL carry the app's icon. The launch screen SHALL NOT outlast five seconds from the start of the load: after that the shell shows the web view with whatever it has, so a slow server that has answered still gets the screens it had. The Android shell has two exceptions (see "Offline start"): when the server has not answered at all by then, its error screen replaces the launch screen instead of the web view; and when it opens its stored copy because the server does not answer, the launch screen stays until the copy's page can be drawn, at most five seconds from the copy's load. The bar colour and icons the shell remembers from the last run (see "System bars follow the app's theme") SHALL appear together with the page, not over the launch screen. The launch screen SHALL need no dependency and no permission. This is presentation only: it reads and writes no task data, works the same offline (a start from the stored copy ends it like any page), and changes nothing that syncs.
 
 #### Scenario: Cold start on Android
 - **WHEN** the user taps the app's icon on an Android phone in dark mode with a server configured
@@ -501,8 +509,12 @@ A shell SHALL open on a launch screen in the web app's default canvas colour, li
 - **THEN** the launch screen goes with that frame, not when the page finishes loading or five seconds have passed
 
 #### Scenario: A slow server
-- **WHEN** the page has not loaded five seconds after the start
+- **WHEN** the server has answered but the page has not loaded five seconds after the start
 - **THEN** the launch screen goes and the web view shows what it has, as it did before
+
+#### Scenario: A server that never answers on Android
+- **WHEN** the Android app opens and its server has not answered at all
+- **THEN** with a stored copy, the launch screen stays until the copy's page can be drawn and Today follows; without one, the error screen replaces the launch screen at the five seconds; the web view never shows empty in between
 
 #### Scenario: The server cannot be reached
 - **WHEN** the load fails and no stored copy can stand in
@@ -753,3 +765,30 @@ The iOS shell SHALL open the task when it is handed such an address whose scheme
 #### Scenario: From the service worker
 - **WHEN** a Safari that has run the web app opens `https://todo.example.com/task/abc` and the worker serves the cached page
 - **THEN** the page carries the same tag as the server's copy, naming `https://todo.example.com`
+
+### Requirement: Completing a task from the iPhone Today widget
+On iOS 17 and later, when the web app's publication says it can complete tasks and the account is not locked, each row of the iPhone app's Today widget SHALL have a completion circle, read aloud as "Complete" and the task's title. A tap SHALL hide the task from the widget at once and lower the header's counts by the tasks hidden, and SHALL have the web app complete it through its own operations, in a background run of the app, exactly as completing it in the app does (a repeating task moves to its next occurrence), using the same completion addresses as the Android app. The shell SHALL never write task data itself. Because a widget cannot start the app, the tick SHALL be kept on the device and handed to the web app the next time the app runs: when it is opened, or at its background refresh. Offline, the completion SHALL be stored on the device as an operation and synced with the next sync; it converges with edits on other devices through the op log like any other completion. A task hidden this way SHALL stay hidden while its tick waits for the app, and SHALL reappear if no publication confirms the completion within 30 minutes of the run that applied it. Below iOS 17, with a web app whose publication does not say it can complete tasks, and while the account is locked, the rows SHALL have no circle and the widget SHALL work as before. The widget SHALL never make a request of its own.
+
+#### Scenario: Complete a task from the iPhone widget
+- **WHEN** the user taps the circle of "Call the plumber" in the iPhone Today widget
+- **THEN** the row disappears and the count drops by one at once, and the next time the app runs the web app completes the task in a background run, so the laptop shows it completed after the next sync
+
+#### Scenario: Complete offline on the iPhone
+- **WHEN** the phone has no network, the user taps a task's circle and later opens the app
+- **THEN** the completion is stored on the phone as an operation and reaches the server with the next sync, and the widget does not list the task in the meantime
+
+#### Scenario: Complete an occurrence of a repeating task
+- **WHEN** the user taps the circle of a task that repeats every week, due today
+- **THEN** the task moves to its next occurrence once, even if another device already completed today's occurrence
+
+#### Scenario: A tick the app has not applied yet
+- **WHEN** the user taps a task's circle and does not open the app for two hours
+- **THEN** the widget keeps the task hidden, and the app completes it when it next runs
+
+#### Scenario: Locked account or an older web app
+- **WHEN** the device's encrypted account is locked, or the web app's publication does not say it can complete tasks
+- **THEN** the iPhone Today widget lists what it can without completion circles
+
+#### Scenario: iOS 16
+- **WHEN** the app runs on iOS 16
+- **THEN** the Today widget's rows have no circle and a tap opens the task, as before

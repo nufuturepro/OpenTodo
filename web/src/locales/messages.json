@@ -2645,9 +2645,6 @@
   "Bind the link to one address.": [
     "web/src/app/WorkspaceInvites.tsx"
   ],
-  "Block quote (``` and Enter: code block)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Blocked": [
     "web/src/app/NotificationsSettings.tsx",
     "web/src/app/UrgencyChip.tsx",
@@ -2703,8 +2700,7 @@
   ],
   "Bold": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Bold|weight": [
     "web/src/app/themes/EditorSections.tsx"
@@ -2735,6 +2731,9 @@
     "web/src/app/focus/useFocusTimer.ts",
     "web/src/lib/focus/timer.ts"
   ],
+  "Break paused {time}": [
+    "web/src/app/TrackingIndicator.tsx"
+  ],
   "Break reminder": [
     "web/src/app/focus/BreakReminder.tsx",
     "web/src/app/focus/FocusSettings.tsx",
@@ -2742,6 +2741,13 @@
   ],
   "Break this down": [
     "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
+  "Break {time}": [
+    "web/src/app/TrackingIndicator.tsx"
+  ],
+  "Break · {n} min": [
+    "web/src/app/TrackingIndicator.tsx",
+    "web/src/app/focus/FocusParts.tsx"
   ],
   "Brief me": [
     "web/src/app/task-list/ListMenu.tsx"
@@ -2786,8 +2792,7 @@
   ],
   "Bullet list": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Busy": [
     "web/src/app/CalendarEvents.tsx",
@@ -3254,9 +3259,6 @@
   "Check": [
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
-  "Check / uncheck item": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Check for changes": [
     "web/src/app/IssueEditor.tsx"
   ],
@@ -3276,9 +3278,6 @@
   "Check in {title} early ({date})": [
     "web/src/app/habits/HabitRow.tsx"
   ],
-  "Check list": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Check your email": [
     "web/src/app/AuthScreen.tsx",
     "web/src/app/EmailScreens.tsx"
@@ -3292,9 +3291,6 @@
   "Check-ins": [
     "web/src/app/habits/CheckIns.tsx",
     "web/src/app/habits/HabitPage.tsx"
-  ],
-  "Check-list lines to subtasks (a task's note) or tasks": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Checkbox": [
     "web/src/lib/fields.ts"
@@ -3530,6 +3526,7 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Clear": [
+    "web/src/app/OlderVersionsDialog.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/habits/DayMenu.tsx",
     "web/src/app/quickadd/LineDatePicker.tsx",
@@ -3801,9 +3798,6 @@
   ],
   "Command": [
     "web/src/app/vim/VimLayer.tsx"
-  ],
-  "Command menu: headings, lists, table, quote, code, image, date, mention": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Commands": [
     "web/src/app/EditorChrome.tsx",
@@ -4932,6 +4926,9 @@
   "Declined": [
     "web/src/app/RelaySettings.tsx"
   ],
+  "Decrypted on this device, for reading or a spreadsheet.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Deep": [
     "web/src/app/routines/words.tsx",
     "web/src/lib/energy.ts"
@@ -5291,6 +5288,7 @@
   "Details": [
     "web/src/app/AuditPanel.tsx",
     "web/src/app/DemoBanner.tsx",
+    "web/src/app/EncryptionPanel.tsx",
     "web/src/app/ImportScreen.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/phone/screens/PhoneTaskView.tsx"
@@ -5394,7 +5392,6 @@
     "web/src/app/ConnectedApps.tsx"
   ],
   "Dismiss": [
-    "web/public/push-sw.js",
     "web/src/app/ArchivePrompt.tsx",
     "web/src/app/DemoBanner.tsx",
     "web/src/app/RefusedBanner.tsx",
@@ -5406,7 +5403,8 @@
     "web/src/app/assistant/ComposerCapture.tsx",
     "web/src/app/bulk/UndoToast.tsx",
     "web/src/app/quickadd/VoiceParts.tsx",
-    "web/src/app/routines/ProposalReview.tsx"
+    "web/src/app/routines/ProposalReview.tsx",
+    "web/src/push-sw.js"
   ],
   "Dismiss {name}": [
     "web/src/app/routines/RoutinesInboxCard.tsx"
@@ -5422,6 +5420,7 @@
     "web/src/app/completed/CompletedBar.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
+    "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/views/DisplayPanel.tsx"
   ],
   "Display pinned on this device": [
@@ -5478,6 +5477,7 @@
     "web/src/app/MembersPanel.tsx",
     "web/src/app/NotificationChannels.tsx",
     "web/src/app/OAuthClients.tsx",
+    "web/src/app/OlderVersionsDialog.tsx",
     "web/src/app/ProjectNote.tsx",
     "web/src/app/RefChip.tsx",
     "web/src/app/TokensSection.tsx",
@@ -5531,7 +5531,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Done|task": [
-    "web/public/push-sw.js"
+    "web/src/push-sw.js"
   ],
   "Don’t ask again for {scheme}: on this device": [
     "web/src/app/AppLinkConfirm.tsx"
@@ -5543,11 +5543,15 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "Download": [
+    "web/src/app/DataSettings.tsx",
     "web/src/app/TemplateDialogs.tsx"
   ],
   "Download a template": [
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/themes/YourThemes.tsx"
+  ],
+  "Download an unencrypted file?": [
+    "web/src/app/DataSettings.tsx"
   ],
   "Download archive": [
     "web/src/app/ServerArchivePanel.tsx"
@@ -6104,6 +6108,7 @@
     "web/src/lib/dates.ts"
   ],
   "End the break": [
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusView.tsx"
   ],
   "End the run here": [
@@ -7143,6 +7148,7 @@
   "Focus": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/Sidebar.tsx",
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/lib/features.ts",
     "web/src/lib/settingsCopy.ts",
@@ -7978,9 +7984,6 @@
   "Heading 1": [
     "web/src/app/editorCommands.ts"
   ],
-  "Heading 1 (2, 3 for smaller)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Heading 2": [
     "web/src/app/editorCommands.ts"
   ],
@@ -8673,7 +8676,6 @@
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/SampleNotice.tsx",
-    "web/src/app/SavedViewView.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SyncScopeField.tsx",
     "web/src/app/TabBar.tsx",
@@ -8688,7 +8690,6 @@
     "web/src/app/palette/index.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/ActivityTab.tsx",
-    "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/app/task-detail/TaskDetail.tsx",
     "web/src/app/task-detail/TaskPageView.tsx",
@@ -8700,7 +8701,6 @@
     "web/src/lib/assistant.ts",
     "web/src/lib/assistantBlockData.ts",
     "web/src/lib/dashboard.ts",
-    "web/src/lib/listGroups.ts",
     "web/src/lib/pickerSources.ts",
     "web/src/lib/review.ts",
     "web/src/lib/rules/proposal.ts",
@@ -8744,9 +8744,6 @@
   "Indent": [
     "web/src/app/editorCommands.ts"
   ],
-  "Indent list item, or next table cell (Shift-Tab: back)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Indent the selected task under the previous sibling": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8761,9 +8758,6 @@
   ],
   "Inherited fields are edited in the project that defines them.": [
     "web/src/app/FieldsDialog.tsx"
-  ],
-  "Inline code": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Input border": [
     "web/src/app/themes/tokenNames.ts"
@@ -8955,6 +8949,9 @@
   "It now names everything the assistant could already read and send to the model provider, such as notes, tracked time, routines, calendar frames and attachment names. Nothing new is sent, and your consent still counts.": [
     "web/src/app/assistant/DisclosureNotice.tsx"
   ],
+  "It replaces the key record on the server with this device’s, as version {next}. Other devices keep working and adopt it. If this device missed a passphrase change made elsewhere, its older passphrase is the one that works again.": [
+    "web/src/app/EncryptionPanel.tsx"
+  ],
   "It will no longer sign you in. Your password and other passkeys keep working.": [
     "web/src/app/SecurityPanel.tsx"
   ],
@@ -8963,8 +8960,7 @@
   ],
   "Italic": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Items that already exist": [
     "web/src/app/ImportScreen.tsx"
@@ -8980,6 +8976,9 @@
   ],
   "It’s your turn: <b>{task}</b>": [
     "web/src/app/NotificationBell.tsx"
+  ],
+  "JSON": [
+    "web/src/app/DataSettings.tsx"
   ],
   "JSON: lists of tasks": [
     "web/src/app/ImportScreen.tsx"
@@ -9477,9 +9476,6 @@
   "Leave it empty to remove the link.": [
     "web/src/app/LinkDialog.tsx"
   ],
-  "Leave the notes": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Leave the shared page without saving it as a task": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -9578,9 +9574,6 @@
   "Limits": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
-  "Line break": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Line {line}: {message}": [
     "web/src/lib/theme/files.ts"
   ],
@@ -9602,7 +9595,6 @@
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/fields.ts",
-    "web/src/lib/richtextEditor.ts",
     "web/src/ui/AccentPicker.tsx"
   ],
   "Link address": [
@@ -9945,7 +9937,6 @@
     "web/src/app/focus/FocusSettings.tsx"
   ],
   "Long break": [
-    "web/src/app/focus/FocusParts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Long break after": [
@@ -10157,9 +10148,6 @@
     "web/src/app/ProjectNote.tsx",
     "web/src/app/editor/MarkdownSource.tsx"
   ],
-  "Markdown source of the note (again: rich text)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Markdown typing becomes formatting (``` and Enter starts a code block); Shift+Enter is a line break, Esc leaves the notes": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -10257,8 +10245,7 @@
   ],
   "Mention a member": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/task-detail/Composer.tsx",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/task-detail/Composer.tsx"
   ],
   "Mention someone": [
     "web/src/app/task-detail/Composer.tsx"
@@ -10871,6 +10858,9 @@
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/RunHistory.tsx"
   ],
+  "Needs a connection.": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "Needs a subscription first.": [
     "web/src/lib/push.ts"
   ],
@@ -11135,8 +11125,8 @@
   ],
   "Next task": [
     "web/src/app/focus/FocusView.tsx",
-    "web/src/app/task-detail/TaskPageView.tsx",
-    "web/src/phone/screens/PhoneTaskView.tsx"
+    "web/src/app/task-detail/TaskActionsMenu.tsx",
+    "web/src/app/task-detail/TaskPageView.tsx"
   ],
   "Next task of today's focus": [
     "web/src/lib/shortcuts.ts"
@@ -11534,12 +11524,15 @@
   ],
   "No project": [
     "web/src/app/DailyNotesSettings.tsx",
+    "web/src/app/SavedViewView.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
+    "web/src/app/task-list/useListScreen.tsx",
     "web/src/lib/pickerSources.ts",
-    "web/src/lib/rules/sentence.ts"
+    "web/src/lib/rules/sentence.ts",
+    "web/src/lib/views.ts"
   ],
   "No project is shared with this group.": [
     "web/src/app/WorkspaceGroups.tsx"
@@ -11783,9 +11776,6 @@
   ],
   "None|priority": [
     "web/src/lib/priority.ts"
-  ],
-  "Normal text": [
-    "web/src/lib/richtextEditor.ts"
   ],
   "Normal, Insert and Command modes with counts, {kbd}, {kbd2} and {kbd3}. This device only.": [
     "web/src/lib/settingsCopy.ts"
@@ -12064,6 +12054,9 @@
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/shortcuts.ts"
   ],
+  "Notes (CSV)": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "Notes and subtasks": [
     "web/src/app/focus/FocusParts.tsx"
   ],
@@ -12330,8 +12323,7 @@
     "web/src/app/filter/ConditionEditor.tsx"
   ],
   "Numbered list": [
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Numbers on Inbox and Today only, or on every project, label and view": [
     "web/src/app/settingsIndex.ts"
@@ -12551,6 +12543,9 @@
   ],
   "Older updates could not be loaded.": [
     "web/src/app/FeedView.tsx"
+  ],
+  "Older versions this device kept out": [
+    "web/src/app/OlderVersionsDialog.tsx"
   ],
   "Oldest": [
     "web/src/app/notes/NotesPage.tsx"
@@ -13408,9 +13403,6 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/editor/NoteOutline.tsx"
   ],
-  "Outline of the headings (3 or more)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Outlook was not connected: Microsoft did not complete the sign-in. Try again.": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
@@ -13623,6 +13615,7 @@
     "web/src/app/away/AwayDialog.tsx"
   ],
   "Paused": [
+    "web/src/app/TrackingIndicator.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/SharedRoutine.tsx",
@@ -14024,8 +14017,8 @@
     "web/src/app/calendar/MonthsSpanView.tsx"
   ],
   "Previous task": [
-    "web/src/app/task-detail/TaskPageView.tsx",
-    "web/src/phone/screens/PhoneTaskView.tsx"
+    "web/src/app/task-detail/TaskActionsMenu.tsx",
+    "web/src/app/task-detail/TaskPageView.tsx"
   ],
   "Previous week": [
     "web/src/app/CalendarView.tsx",
@@ -14652,6 +14645,9 @@
   "Read-only: you are a viewer of this shared project. You can still comment.": [
     "web/src/app/task-detail/TaskHead.tsx"
   ],
+  "Readable copy": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Reads everything you can; every change is refused.": [
     "web/src/app/TokensSection.tsx"
   ],
@@ -14832,13 +14828,13 @@
     "web/src/app/ParseChips.tsx"
   ],
   "Reminder": [
-    "web/public/push-sw.js",
     "web/src/app/ParseChips.tsx",
     "web/src/app/ReminderToasts.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/lib/facets.ts"
+    "web/src/lib/facets.ts",
+    "web/src/push-sw.js"
   ],
   "Reminder date": [
     "web/src/app/RemindersField.tsx"
@@ -15224,6 +15220,9 @@
   ],
   "Required for the owner": [
     "web/src/app/TwoFactorPanel.tsx"
+  ],
+  "Reschedule": [
+    "web/src/app/task-list/EarlierActions.tsx"
   ],
   "Reschedule earlier tasks…": [
     "web/src/app/palette/registry.ts"
@@ -16616,7 +16615,6 @@
     "web/src/app/focus/FocusSettings.tsx"
   ],
   "Short break": [
-    "web/src/app/focus/FocusParts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Shortcuts": [
@@ -17205,8 +17203,8 @@
     "web/src/app/ReminderToasts.tsx"
   ],
   "Snooze 10 min": [
-    "web/public/push-sw.js",
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderToasts.tsx",
+    "web/src/push-sw.js"
   ],
   "Snooze 10 minutes": [
     "web/src/app/RemindersField.tsx"
@@ -17286,7 +17284,6 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Someone": [
-    "web/public/push-sw.js",
     "web/src/app/FeedView.tsx",
     "web/src/app/InvitationAnswer.tsx",
     "web/src/app/NotificationBell.tsx",
@@ -17296,7 +17293,8 @@
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
-    "web/src/app/task-detail/HistoryTab.tsx"
+    "web/src/app/task-detail/HistoryTab.tsx",
+    "web/src/push-sw.js"
   ],
   "Someone else": [
     "web/src/lib/method/groups.ts"
@@ -17762,8 +17760,7 @@
     "web/src/app/habits/HabitSection.tsx"
   ],
   "Strikethrough": [
-    "web/src/app/editorCommands.ts",
-    "web/src/lib/richtextEditor.ts"
+    "web/src/app/editorCommands.ts"
   ],
   "Strong line": [
     "web/src/app/themes/tokenNames.ts"
@@ -18131,6 +18128,9 @@
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Tasks (CSV)": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "Tasks and fields": [
     "web/src/app/FieldColumns.tsx"
   ],
@@ -18260,7 +18260,7 @@
     "web/src/lib/push.ts"
   ],
   "Test notification: push works on this device.": [
-    "web/public/push-sw.js"
+    "web/src/push-sw.js"
   ],
   "Test runs every step against your tasks and shows what each would do. Nothing is written.": [
     "web/src/app/routines/RoutineEditor.tsx"
@@ -18323,6 +18323,9 @@
   ],
   "Text to write": [
     "web/src/app/RelayConfirm.tsx"
+  ],
+  "Text written on this device.": [
+    "web/src/app/ImportScreen.tsx"
   ],
   "Thanks for installing OpenTodo": [
     "web/src/app/WelcomeDialog.tsx"
@@ -18877,6 +18880,9 @@
   "The owner has not enabled issue connections on this server.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "The owner of this server": [
+    "web/src/lib/inviterName.ts"
+  ],
   "The owner of this server requires a second sign-in step for {email}. Set it up to continue; your tasks and any changes waiting on this device are kept and sync as soon as you are done.": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
@@ -19222,6 +19228,12 @@
   ],
   "The server sent an answer this app does not understand. Your changes stay on this device.": [
     "web/src/lib/sync.ts"
+  ],
+  "The server sent an older encryption key record (version {served}, {servedDate}) than this device’s (version {mine}, {mineDate}). This device kept its own.": [
+    "web/src/app/EncryptionPanel.tsx"
+  ],
+  "The server sent older versions of {n, plural, one {# item} other {# items}}. This device kept its own.": [
+    "web/src/app/EncryptionPanel.tsx"
   ],
   "The server still holds this text unencrypted; it is encrypted after the next sync of an unlocked device.": [
     "web/src/app/TaskRow.tsx"
@@ -19721,6 +19733,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "This device’s clock is far off and the server keeps refusing its changes. Your changes stay on this device.": [
+    "web/src/lib/i18n/errors.ts",
     "web/src/lib/sync.ts"
   ],
   "This device’s sync state": [
@@ -19755,6 +19768,9 @@
   ],
   "This file is not a VS Code colour theme: it has no colors.": [
     "web/src/lib/theme/vscode.ts"
+  ],
+  "This file is not encrypted. Anyone who has it can read your tasks and notes.": [
+    "web/src/app/DataSettings.tsx"
   ],
   "This file is still uploading from another device.": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
@@ -19847,6 +19863,9 @@
   ],
   "This is your only way to sign in. Add a passkey or another linked account first.": [
     "web/src/app/SsoPanel.tsx"
+  ],
+  "This item changed in the meantime. Try again.": [
+    "web/src/lib/i18n/errors.ts"
   ],
   "This kind of link can never open": [
     "web/src/lib/settingsCopy.ts"
@@ -20090,6 +20109,9 @@
   ],
   "This server cannot email links until the owner sets its public address (OPENTODO_BASE_URL).": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "This server changed how the app checks updates. Don't enter your passphrase, and ask the server's operator.": [
+    "web/src/lib/appCodeCopy.ts"
   ],
   "This server could not accept a change from this device. It stays on this device, and everything else keeps syncing.": [
     "web/src/lib/limits.ts"
@@ -20533,7 +20555,6 @@
     "web/src/app/CaldavPanel.tsx"
   ],
   "Today": [
-    "web/public/push-sw.js",
     "web/src/app/AppBadge.tsx",
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/CalendarView.tsx",
@@ -20574,7 +20595,7 @@
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts",
     "web/src/lib/views.ts",
-    "web/src/phone/components/TodayGlance.tsx"
+    "web/src/push-sw.js"
   ],
   "Today holds": [
     "web/src/lib/settingsCopy.ts"
@@ -20639,7 +20660,6 @@
     "web/src/app/TokensSection.tsx"
   ],
   "Tomorrow": [
-    "web/public/push-sw.js",
     "web/src/app/ParseChips.tsx",
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
@@ -20651,7 +20671,8 @@
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/lib/dates.ts",
-    "web/src/lib/views.ts"
+    "web/src/lib/views.ts",
+    "web/src/push-sw.js"
   ],
   "Tomorrow 09:00": [
     "web/src/app/ReminderToasts.tsx"
@@ -21123,9 +21144,6 @@
     "web/src/app/routines/RoutinesInboxCard.tsx",
     "web/src/app/themes/ThemeEditor.tsx"
   ],
-  "Undo (Mod-Shift-z: redo)": [
-    "web/src/lib/richtextEditor.ts"
-  ],
   "Undo import": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -21248,6 +21266,9 @@
   ],
   "Unlock encryption on this device to rename it.": [
     "web/src/app/locations/PlacesView.tsx"
+  ],
+  "Unlock this device first.": [
+    "web/src/app/DataSettings.tsx"
   ],
   "Unlock this device first: content can only be decrypted with the key.": [
     "web/src/lib/e2ee.ts"
@@ -21385,6 +21406,7 @@
     "web/src/app/task-list/todayGroupDrop.ts",
     "web/src/lib/dependencies.ts",
     "web/src/lib/dnd.ts",
+    "web/src/lib/e2ee.ts",
     "web/src/lib/facets.ts",
     "web/src/lib/listGroups.ts",
     "web/src/lib/localData.ts",
@@ -21536,6 +21558,12 @@
   ],
   "Upload progress": [
     "web/src/app/RestoreSection.tsx"
+  ],
+  "Upload this device’s key record": [
+    "web/src/app/EncryptionPanel.tsx"
+  ],
+  "Upload this device’s key record?": [
+    "web/src/app/EncryptionPanel.tsx"
   ],
   "Uploading": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
@@ -22374,6 +22402,9 @@
   "Write to": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
+  "Writing the text of your import on this device…": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Written by AI": [
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/app/routines/RoutineEditor.tsx"
@@ -22395,7 +22426,8 @@
     "web/src/app/auditFormat.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
-    "web/src/lib/logbook.ts"
+    "web/src/lib/logbook.ts",
+    "web/src/phone/rowModel.tsx"
   ],
   "Yesterday’s line": [
     "web/src/app/review/DailyCheck.tsx"
@@ -22522,7 +22554,7 @@
     "web/src/app/AuthScreen.tsx"
   ],
   "You have a reminder": [
-    "web/public/push-sw.js"
+    "web/src/push-sw.js"
   ],
   "You have not accepted yet; the assistant asks before your first message.": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -22805,6 +22837,9 @@
   "Your task text is encrypted on your devices before it syncs.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Your tasks and notes for a spreadsheet.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Your tasks as a calendar": [
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
@@ -22875,9 +22910,6 @@
   "a label": [
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/lib/assistant.ts"
-  ],
-  "a member": [
-    "web/src/app/InviteLinksSection.tsx"
   ],
   "a model id from your OpenAI account": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -23749,6 +23781,9 @@
   ],
   "in {projects}": [
     "web/src/lib/rules/summary.ts"
+  ],
+  "in {time}": [
+    "web/src/phone/components/TodayGlance.tsx"
   ],
   "including each day of a recurring task": [
     "web/src/app/review/StatsView.tsx"
@@ -25277,6 +25312,9 @@
   "{browser} on {os}": [
     "web/src/app/auditFormat.ts"
   ],
+  "{changes}; {r, plural, one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": [
+    "web/src/app/bulk/BulkReview.tsx"
+  ],
   "{checked} of {count} selected": [
     "web/src/app/assistant/ChangeSetReview.tsx"
   ],
@@ -25616,6 +25654,12 @@
   "{n, plural, =0 {The Inbox is empty} one {# in the Inbox} other {# in the Inbox}}": [
     "web/src/app/method/LoopHome.tsx"
   ],
+  "{n, plural, =1 {Moved to {target}; “{title}” repeats, so it stays scheduled} one {Moved to {target}; # repeating task stays scheduled} other {Moved to {target}; # repeating tasks stay scheduled}}": [
+    "web/src/lib/undoActions.ts"
+  ],
+  "{n, plural, =1 {“{title}” repeats, so it stays scheduled} one {# repeating task stays scheduled} other {# repeating tasks stay scheduled}}": [
+    "web/src/lib/bulk.ts"
+  ],
   "{n, plural, one {# AI token} other {# AI tokens}}": [
     "web/src/app/routines/RunHistory.tsx"
   ],
@@ -25748,6 +25792,9 @@
   "{n, plural, one {# item changed} other {# items changed}}": [
     "web/src/app/auditFormat.ts"
   ],
+  "{n, plural, one {# item on this device is not on the server yet and is not in the file. Sync first.} other {# items on this device are not on the server yet and are not in the file. Sync first.}}": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "{n, plural, one {# item written by AI} other {# items written by AI}}": [
     "web/src/lib/rules/inbox.ts"
   ],
@@ -25777,6 +25824,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "{n, plural, one {# member} other {# members}}": [
+    "web/src/app/ProjectHeader.tsx",
     "web/src/app/WorkspaceGroups.tsx"
   ],
   "{n, plural, one {# member} other {# members}} · {role}": [
@@ -26046,12 +26094,16 @@
   "{n, plural, one {# task will be updated.} other {# tasks will be updated.}}": [
     "web/src/app/FieldsDialog.tsx"
   ],
+  "{n, plural, one {# task without a title was left out.} other {# tasks without a title were left out.}}": [
+    "web/src/app/DataSettings.tsx"
+  ],
   "{n, plural, one {# task without dates} other {# tasks without dates}}": [
     "web/src/app/assistant/blocks/TimelineBlock.tsx"
   ],
   "{n, plural, one {# task} other {# tasks}}": [
     "web/src/app/ClosedListSettings.tsx",
     "web/src/app/PlanView.tsx",
+    "web/src/app/TabBar.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
@@ -26097,6 +26149,9 @@
   ],
   "{n, plural, one {# tracked task has no estimate} other {# tracked tasks have no estimate}}": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "{n, plural, one {# value could not be read on this device and was left out.} other {# values could not be read on this device and were left out.}}": [
+    "web/src/app/DataSettings.tsx"
   ],
   "{n, plural, one {# value read} other {# values read}}": [
     "web/src/app/RelaySettings.tsx"
@@ -26250,6 +26305,9 @@
   "{n, plural, one {Test finished: would write # item, nothing was written} other {Test finished: would write # items, nothing was written}}": [
     "web/src/app/routines/RoutineEditor.tsx"
   ],
+  "{n, plural, one {Text written on this device. # value was not written.} other {Text written on this device. # values were not written.}}": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -26372,7 +26430,7 @@
     "web/src/app/Briefing.tsx"
   ],
   "{name} assigned you a task": [
-    "web/public/push-sw.js"
+    "web/src/push-sw.js"
   ],
   "{name} can sign in again.": [
     "web/src/app/UsersPanel.tsx"
@@ -26381,7 +26439,7 @@
     "web/src/lib/assistant.ts"
   ],
   "{name} completed a task": [
-    "web/public/push-sw.js"
+    "web/src/push-sw.js"
   ],
   "{name} failed · {why}": [
     "web/src/lib/rules/inbox.ts"
@@ -26439,7 +26497,7 @@
     "web/src/lib/rules/inbox.ts"
   ],
   "{name} reopened a task": [
-    "web/public/push-sw.js"
+    "web/src/push-sw.js"
   ],
   "{name} replied": [
     "web/src/app/Briefing.tsx"
@@ -26585,7 +26643,8 @@
   "{n} left": [
     "web/src/app/method/LoopHome.tsx",
     "web/src/app/review/ReviewProgress.tsx",
-    "web/src/app/review/ReviewView.tsx"
+    "web/src/app/review/ReviewView.tsx",
+    "web/src/phone/components/TodayGlance.tsx"
   ],
   "{n} min": [
     "web/src/app/ParseChips.tsx",
@@ -26726,6 +26785,9 @@
   ],
   "{pending} pending": [
     "web/src/app/MembersPanel.tsx"
+  ],
+  "{planned} planned": [
+    "web/src/lib/time.ts"
   ],
   "{planned} planned · {tracked} tracked": [
     "web/src/lib/time.ts"
@@ -26874,8 +26936,8 @@
     "web/src/app/task-detail/WhenControl.tsx"
   ],
   "{tiny} is enough": [
-    "web/public/push-sw.js",
-    "web/src/lib/reminderBody.ts"
+    "web/src/lib/reminderBody.ts",
+    "web/src/push-sw.js"
   ],
   "{title} and its history move to the Trash.": [
     "web/src/app/habits/HabitPage.tsx"
@@ -27031,15 +27093,7 @@
   "Off makes menus, dialogs and changes instant.": [
     "web\\src\\lib\\settingsCopy.ts"
   ],
-  "Opens the changelog on the website, at this release.": [
-    "web\\src\\app\\settingsIndex.ts",
-    "web\\src\\lib\\settingsCopy.ts"
-  ],
   "Press and hold a task’s grip to select it.": [
     "web\\src\\app\\task-list\\GripHint.tsx"
-  ],
-  "Version": [
-    "web\\src\\app\\settingsIndex.ts",
-    "web\\src\\lib\\settingsCopy.ts"
   ]
 }
