@@ -205,6 +205,8 @@ type world struct {
 	labels    map[string]bool
 	sections  map[string]string
 	shared    map[string]bool
+	// sharedAccess is who owns each shared project (whose workspace fields apply, workspace-fields).
+	sharedAccess map[string]opsync.ProjectAccess
 	// tracked is every entry of a task (the 1.0 meaning, for the tracked
 	// condition); trackedOcc a repeating task's current occurrence only, for a
 	// Find tasks step's `tracked occurrence` (tracked-time-api-compatible).
@@ -212,6 +214,9 @@ type world struct {
 	trackedOcc map[string]int
 	changed    map[string]string
 	encrypted  bool
+	// keep is user_prefs.complete_subtasks "keep": a completion leaves the open
+	// subtasks open (keep-open-subtasks D4).
+	keep bool
 	// projectRows and labelNames serve routine steps (routines-engine).
 	projectRows map[string]opsync.Entity
 	labelNames  map[string]bool
@@ -231,6 +236,8 @@ type world struct {
 	// loadWorkspaces reads the user's workspaces once, when a routine needs them.
 	loadWorkspaces func() ([]opsync.Workspace, error)
 	wsList         *[]opsync.Workspace
+	// part is partition(), built on first use.
+	part *opsync.Partition
 	// notes are the standalone notes this world sees and noteDates, noteMs
 	// their newest change, read once when a note trigger or step needs them
 	// (notes-in-routines).
@@ -248,6 +255,7 @@ func (e *Engine) load(ctx context.Context, uid string) (*world, error) {
 	}
 	if prefs, err := e.Sync.Get(ctx, uid, "user_prefs", "me"); err == nil && prefs != nil {
 		w.dayStart = str(prefs, "day_start")
+		w.keep = str(prefs, "complete_subtasks") == "keep"
 		switch str(prefs, "week_start") {
 		case "sun":
 			w.weekStart = time.Sunday
@@ -302,6 +310,7 @@ func (e *Engine) load(ctx context.Context, uid string) (*world, error) {
 	for id := range shared {
 		w.shared[id] = true
 	}
+	w.sharedAccess = shared
 	w.encrypted, _ = e.keys.Enabled(ctx, uid)
 	w.loadWorkspaces = func() ([]opsync.Workspace, error) { return e.Sync.Workspaces(ctx, uid) }
 	return w, nil

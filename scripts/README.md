@@ -60,6 +60,14 @@ OPENTODO_DATA_DIR=$(mktemp -d) ./bin/opentodo &
 node scripts/e2e-habits.mjs
 ```
 
+## `e2e-phone.mjs`
+
+The phone UI (`phone-ui-trial`, `phone-lists`) on a phone with touch: a hold opens the row's menu, a hold and a move reorders and the order survives a reload, a swipe completes and Undo brings the task back, Select tasks ticks rows and a bulk action writes them, a tap opens the task page and Back returns, and the other lists open as phone lists. Needs a fresh data directory.
+
+```sh
+node scripts/e2e-phone.mjs
+```
+
 ## `e2e-offline.mjs`
 
 Offline start of the built app, run by `make e2e`: it sets up the owner on a **fresh** server, adds a task, waits until the built service worker controls the page and checks the web app manifest, then turns the network off and reloads. The app must open from the precache with the task from IndexedDB, a request to `/api/*` must fail rather than be answered from a cache, and a task added offline must reach the server once the network is back.
@@ -192,7 +200,7 @@ OPENTODO_BIN=bin/opentodo node scripts/docs-screenshots.mjs store-today,store-up
 
 ## `screenshots.mjs`
 
-Seeds a fresh server with realistic demo data (three accounts, shared projects, sections, subtasks, comments, reminders, saved views, settings) and captures the website's screenshots (`docs/screenshots/site/*.webp`, shipped in the site bundle as `shots/`), keeping any that look the same as before (`scripts/same-image.mjs`). Run it against an **empty** data directory; see [`website/README.md`](../website/README.md#refresh-the-screenshots) for the full recipe.
+Seeds a fresh server with realistic demo data (three accounts, shared projects, sections, subtasks, comments, reminders, saved views, settings) and captures the website's screenshots (`docs/screenshots/site/*.webp`, shipped in the site bundle as `shots/`), keeping any that look the same as before (`scripts/same-image.mjs`). Run it against an **empty** data directory; the website, now in [its own repository](https://github.com/OpenTodoApp/OpenTodoWebsite), gets them through the site bundle.
 
 ## `release-notes.sh`
 

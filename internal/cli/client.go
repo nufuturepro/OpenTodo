@@ -34,6 +34,8 @@ var notPermittedCodes = map[string]bool{
 	"insufficient_scope": true, "forbidden": true, "not_permitted": true,
 	"writes_disabled_by_owner": true, "writes_disabled_by_user": true,
 	"read_only": true, "encryption_enabled": true, "issues_disabled": true,
+	// Event edits (calendar-event-edits D8): a switch or a capability.
+	"event_edits_off": true, "calendar_read_only": true, "token_restricted": true,
 }
 
 // exitError carries an exit code and, optionally, the exact JSON envelope to print
@@ -173,7 +175,7 @@ func (c *client) do(ctx context.Context, method, path string, body any, headers 
 		return nil, resp.StatusCode, c.unreachable(err)
 	}
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-		if path == "/auth/login" {
+		if path == "/auth/login" || path == "/auth/mfa" {
 			for _, ck := range resp.Cookies() {
 				if ck.Name == "opentodo_session" {
 					c.cookie = ck
@@ -318,8 +320,16 @@ type task struct {
 	// Origin is null, the object or an encrypted account's ciphertext (task-origin).
 	Origin json.RawMessage `json:"origin"`
 	// WorkspaceID is the workspace of a task without a project (workspaces).
-	WorkspaceID *string         `json:"workspace_id"`
-	Raw         json.RawMessage `json:"-"`
+	WorkspaceID *string `json:"workspace_id"`
+	// AssigneeID is the account the task is assigned to, null for no one.
+	AssigneeID *string         `json:"assignee_id"`
+	Raw        json.RawMessage `json:"-"`
+}
+
+// assignedToSomeoneElse reports a task assigned to an account other than me
+// (personal-views-assignee): Today and Upcoming leave it out. Without me nothing is.
+func (t task) assignedToSomeoneElse(me string) bool {
+	return me != "" && t.AssigneeID != nil && *t.AssigneeID != "" && *t.AssigneeID != me
 }
 
 // originLabel is the origin's id or host, "" when there is none or it is encrypted.
@@ -539,6 +549,22 @@ func (c *client) quickPrefs(ctx context.Context) (dayParts, energy, sectors bool
 		c.gate.cred, c.gate.scopeKnown = out.Auth, true
 	}
 	return out.DayParts, out.Energy, out.Sectors, out.Auth.Scope, err
+}
+
+// keepsOpenSubtasks reports the account's Complete subtasks with parent choice
+// (GET /api/v1/me keep_open_subtasks, keep-open-subtasks D4): true when
+// completing a task leaves its open subtasks open. Like quickPrefs it hands the
+// credential's scope to the write gate, so no second /me is read.
+func (c *client) keepsOpenSubtasks(ctx context.Context) (bool, error) {
+	var out struct {
+		Keep bool       `json:"keep_open_subtasks"`
+		Auth credential `json:"auth"`
+	}
+	err := c.getJSON(ctx, "/me", &out)
+	if err == nil && c.gate != nil && !c.gate.scopeKnown {
+		c.gate.cred, c.gate.scopeKnown = out.Auth, true
+	}
+	return out.Keep, err
 }
 
 // normalizeURL accepts "todo.example.com", "http://host:8080/" and friends.

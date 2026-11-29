@@ -527,11 +527,27 @@ An ordinal weekday date SHALL get the ordinary due chip and SHALL be dismissable
 - **THEN** the task is created locally with the resolved date and project, survives a reload, and uploads on the next successful sync
 
 ### Requirement: Numeric dates follow the date format
-Numeric dates SHALL be read in the order of the user's date format (OpenSpec `date-time-preferences`): `day-month` reads day first, `month-day` month first, and `iso` and `system` keep the order of the language the line is parsed in. There SHALL be no separate quick-add choice of numeric order; an order stored by an earlier version on a device SHALL be ignored. "next week" and the "next <weekday>" rule SHALL use weeks that start on the user's preferred first day of the week. The date format is a synced preference, so every device reads the same line the same way, offline included.
+Numeric dates SHALL be read in the order of the user's date format (OpenSpec `date-time-preferences`): `day-month` reads day first, `month-day` month first, and `iso` and `system` keep the order of the language the line is parsed in. In a quick-add line, while the order is month first, a day and month joined by a dash without a year (`3-4`) SHALL NOT be a date and SHALL stay in the title, since it is a quantity range there, unless a word that introduces a date comes right before it (the language's "on", "by" and "until" words: `on 3-4`, `by 4-15`, `until 12-31`). With a slash or a year (`3/4`, `3-4-2027`) it SHALL be a date; while the order is day first a dashed day and month SHALL be a date as before; and a field that only takes a date or time (the when-picker's typed field, a reminder phrase) SHALL read a dashed day and month as a date in either order. The order is the first language's when the date format does not set one, so with English first `Verjaardag 3-3` is text. There SHALL be no separate quick-add choice of numeric order; an order stored by an earlier version on a device SHALL be ignored. "next week" and the "next <weekday>" rule SHALL use weeks that start on the user's preferred first day of the week. The date format is a synced preference, so every device reads the same line the same way, offline included.
 
 #### Scenario: Numeric date follows the date format
 - **WHEN** the browser language is English (US), the date format is `day-month`, today is 2026-10-09, and the user enters `Pay rent 3/11`
 - **THEN** the task is due `2026-11-03`
+
+#### Scenario: A range on a shopping list
+- **WHEN** the date format is `month-day`, today is 2026-10-09, and the user enters `Buy 3-4 tomatoes`, then `Pay rent 3/4`
+- **THEN** the first task is titled `Buy 3-4 tomatoes` with no due date, and the second is due `2027-03-04`
+
+#### Scenario: After on, by and until
+- **WHEN** the date format is `month-day`, today is 2026-10-09, and the user enters `Dentist on 3-4 at 9`, then `File taxes by 4-15`, then `Water plants every day until 12-31`
+- **THEN** the first is due `2027-03-04` at 09:00, the second has the deadline `2027-04-15`, and the third repeats every day until `2026-12-31`
+
+#### Scenario: The when-picker reads a dash as a date
+- **WHEN** the date format is `month-day`, today is 2026-10-14, and the user types `3-4 3pm` in a task's date field
+- **THEN** the field reads 4 March 2027 at 15:00
+
+#### Scenario: A dash day first
+- **WHEN** the date format is `day-month`, today is 2026-10-09, and the user enters `Pay rent 3-4`
+- **THEN** the task is due `2027-04-03`
 
 #### Scenario: An old device order is ignored
 - **WHEN** a device still holds a quick-add numeric order of month-day from an earlier version, the date format is `day-month`, and the user enters `Pay rent 3/11` on 2026-10-09
@@ -866,3 +882,57 @@ In every quick add (the list's line, the phone's sheet, the capture screen, the 
 #### Scenario: A routine keeps its URL
 - **WHEN** a routine creates a task from the line `Pay https://bank.example/bill`
 - **THEN** the task is titled `Pay https://bank.example/bill` and has no attachment
+
+### Requirement: Pasting files into quick add
+In every quick add that creates tasks except the capture screen, which lists shared files itself, a paste whose clipboard data holds one or more files or images SHALL put nothing into the title and SHALL list the files as pending files under the field, each with its name as text and a remove control named after the file, the list announced to screen readers. A paste without files SHALL behave as before: plain text, a pasted list (paste-to-tasks) and a pasted link (links in quick add) are unchanged. Adding the task SHALL write it and its pending files as attachments in one local operation set, with the same per-file limit, quota, encryption and messages as files added in the task panel, visible at once, uploaded after sync and converging like any attachment, and removed together by one Undo; a pasted list confirmed while files are pending SHALL give them to its first task. A file the server's limit or the quota refuses, and a paste while signed out, while attachments are turned off or on a demo instance, SHALL list nothing and SHALL show the reason under the field. No file type SHALL be refused or allowed beyond the attachment rules, and a file's content SHALL never be rendered. A line with pending files SHALL never reuse an item of a reusable list.
+
+#### Scenario: A pasted screenshot is saved with the task
+- **WHEN** the user types `Fix the header` in Today's quick add, pastes a screenshot and presses Enter
+- **THEN** the field keeps `Fix the header`, a pending file named after the paste is listed under it before saving, and the task "Fix the header" is created with that file as its attachment
+
+#### Scenario: Removed before saving
+- **WHEN** the user pastes a file, activates its remove control and adds the task
+- **THEN** the task is created without an attachment
+
+#### Scenario: Text paste is unchanged
+- **WHEN** the user pastes the text `Call Anna` into quick add
+- **THEN** the field reads `Call Anna` and no pending file is listed
+
+#### Scenario: Over the limit
+- **WHEN** the server allows files of at most 10 MB and the user pastes a 12 MB file
+- **THEN** no pending file is listed and the field shows that the file is 12 MB and files may be at most 10 MB on this server
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user adds a task with a pasted image
+- **THEN** the task and its attachment appear at once, the image waits on the device, and it uploads after the next successful sync
+
+### Requirement: Field buttons in quick add in a list
+While recognition is on and the window is at least 640 px wide, quick add in a list SHALL show, beside the calendar button of "A calendar in quick add on the web", a Priority, a Project and a Label button. The Priority or Project button for a field the line does not set, and the Label button always, SHALL start that field's token at the end of the line (`p`, `#`, `@`, after one space), keep the field focused and open the suggestions for it (the levels `p1`–`p4`, the projects, the labels), so a second label can be added; a bare token of that field already ending the line SHALL be reused rather than doubled. The Priority or Project button for a field the line sets SHALL select the words that set it. A button for a field the line sets SHALL show in the default tone. Picking a suggestion SHALL write the same token as typing it, so the chips and the saved task come from parsing exactly as typed text does. A click SHALL keep the focus in the field; each button SHALL be reachable with the keyboard after the field and named by its field. Starting a priority from the palette's Priority row or the phone sheet's priority tool SHALL open the same levels. The buttons write only the line, so they have no offline or convergence behaviour of their own.
+
+#### Scenario: Pick a project
+- **WHEN** the user types `Buy primer` in a list's quick add, clicks Project and picks Home
+- **THEN** the line reads `Buy primer #Home`, the field keeps focus, and adding saves the task in Home
+
+#### Scenario: Pick a priority
+- **WHEN** the user types `Call the bank`, clicks Priority and picks `p1`
+- **THEN** the line reads `Call the bank p1` and adding saves the task with priority 1
+
+#### Scenario: A label
+- **WHEN** the user types `Fix the bike`, clicks Label and picks errands
+- **THEN** the line reads `Fix the bike @errands` and adding saves the task with that label
+
+#### Scenario: A set project
+- **WHEN** the line reads `Buy primer #Home` and the user clicks Project
+- **THEN** `#Home` is selected in the field
+
+#### Scenario: A second label
+- **WHEN** the line reads `Fix the bike @errands`, the user clicks Label and picks home
+- **THEN** the line reads `Fix the bike @errands @home` and adding saves the task with both labels
+
+#### Scenario: A bare token is reused
+- **WHEN** the line reads `Buy primer #` and the user clicks Project
+- **THEN** the line still reads `Buy primer #` and the projects are listed
+
+#### Scenario: Recognition off
+- **WHEN** recognition is off in the quick-add settings
+- **THEN** no field button is shown beside the field

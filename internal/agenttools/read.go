@@ -107,7 +107,7 @@ func init() {
 	})
 	register(tool{
 		def: readDef("today_summary", "Today summary",
-			"One-call overview of the user's day: overdue tasks, tasks due today, and open task counts for the Inbox (tasks without a project that are not scheduled) and each project. today_limit is the user's Today limit (null when off); each listed task has waiting_for_slot, true when that limit keeps it waiting; a waiting task also has time_sensitive, true when it is due today with a time or its deadline is today, a time-sensitive one time_passed, true once its time is before now, and waiting_time_sensitive lists those ids soonest first (the slots stay first come, first served).",
+			"One-call overview of the user's day: overdue tasks and tasks due today, both without tasks assigned to someone else, and open task counts for the Inbox (tasks without a project that are not scheduled) and each project. today_limit is the user's Today limit (null when off); each listed task has waiting_for_slot, true when that limit keeps it waiting; a waiting task also has time_sensitive, true when it is due today with a time or its deadline is today, a time-sensitive one time_passed, true once its time is before now, and waiting_time_sensitive lists those ids soonest first (the slots stay first come, first served). focus is today's focus, the task ids picked for focus_date (the user's today, counted from their day start) in order; set it with set_today_focus.",
 			object(nil, map[string]any{
 				"timezone": timezoneProp,
 			})),
@@ -170,7 +170,7 @@ func (snap *snapshot) inboxCount() int {
 	n := 0
 	inInbox := snap.inboxRule()
 	for _, t := range snap.tasks {
-		if inInbox(t) {
+		if inInbox(t) && !snap.isKept(t) {
 			n++
 		}
 	}
@@ -180,7 +180,7 @@ func (snap *snapshot) inboxCount() int {
 func (snap *snapshot) openCounts() map[string]int {
 	counts := map[string]int{}
 	for _, t := range snap.tasks {
-		if isOpen(t) {
+		if isOpen(t) && !snap.isKept(t) {
 			counts[str(t, "project_id")]++
 		}
 	}
@@ -435,7 +435,7 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 		if ws != "" && snap.partition().Task(str(t, "id")) != ws {
 			continue
 		}
-		if !snap.visible(t, q.projectID != "") {
+		if !snap.listed(t, q.projectID != "") {
 			continue
 		}
 		open := isOpen(t)
@@ -680,6 +680,13 @@ func (r *Registry) getTask(ctx context.Context, c Caller, a args) (map[string]an
 
 // ---- today_summary ----
 
+// assignedToSomeoneElse is the personal views' rule (personal-views-assignee),
+// the same as the web app's: a task with an assignee other than the user.
+func assignedToSomeoneElse(t opsync.Entity, userID string) bool {
+	aid := str(t, "assignee_id")
+	return aid != "" && aid != userID
+}
+
 type projectCount struct {
 	ID        string   `json:"id"`
 	Untrusted nameText `json:"untrusted_text"`
@@ -702,7 +709,7 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 	perProject := map[string]int{}
 	inInbox := snap.inboxRule()
 	for _, t := range snap.tasks {
-		if !isOpen(t) || !snap.visible(t, false) {
+		if !isOpen(t) || !snap.listed(t, false) {
 			continue
 		}
 		pid := str(t, "project_id")
@@ -712,7 +719,9 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			perProject[pid]++
 		}
 		d := taskDue(t)
-		if d == nil {
+		// Today is a personal view (personal-views-assignee): a task assigned to
+		// someone else is theirs, so it is neither listed nor counted here.
+		if d == nil || assignedToSomeoneElse(t, userID) {
 			continue
 		}
 		date, _ := localDue(d, loc)
@@ -779,6 +788,9 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 		},
 		"server_time": r.serverTime(),
 	}
+	// Today's focus (mcp-set-today-focus), in the app's order, and the day it
+	// is for: the account's logical today, as set_today_focus writes it.
+	out["focus"], out["focus_date"] = r.todayFocus(ctx, userID, a, snap)
 	if len(overdue) < len(overdueItems) || len(dueToday) < len(todayItems) {
 		out["truncated"] = true
 	}

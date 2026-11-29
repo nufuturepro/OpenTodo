@@ -10,12 +10,12 @@ import { IconButton, Menu, MenuItem, MenuSeparator, SidebarItem } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import type { User } from '../lib/types'
 import { t } from '../lib/i18n'
-import { SignOutDialog } from './AccountSettings'
+import { SignOutDialog } from './SignOutDialog'
 import { openFeedback } from '../lib/feedbackRequest'
 import { NotificationBell } from './NotificationBell'
 import { navigate, type Route } from './router'
 import { SyncStatus } from './SyncStatus'
-import { RelayIndicator } from './RelaySettings'
+import { RelayIndicator } from './RelayIndicator'
 import { RunningPill, TrackingAnnouncer, useRunning } from './TrackingIndicator'
 import { SidebarBrandLine } from './SidebarBrandLine'
 
@@ -52,7 +52,7 @@ export function SidebarFooter({ route, user, collapsed, onSearch, onShortcuts, o
         <Menu kind="menu" label={collapsed ? t('Account menu for {name}', { name }) : name} namedByContent={named} title={name}
           align="start" width="sm:w-64" tip={name} tipSide={collapsed ? 'right' : 'top'}
           triggerProps={{ 'aria-current': current ? 'page' : undefined, 'data-account-menu': true }}
-          triggerClassName={`flex min-h-9 items-center gap-2 rounded-control py-1 text-left text-body pointer-fine:min-h-8 ${TOUCH} ${collapsed ? 'w-full justify-center px-0' : named ? 'min-w-10 flex-1 px-1.5' : 'shrink-0 px-1.5'} ${current ? ACTIVE : IDLE}`}
+          triggerClassName={`flex min-h-9 items-center gap-2 rounded-control py-1 text-start text-body pointer-fine:min-h-8 ${TOUCH} ${collapsed ? 'w-full justify-center px-0' : named ? 'min-w-10 flex-1 px-1.5' : 'shrink-0 px-1.5'} ${current ? ACTIVE : IDLE}`}
           trigger={<>
             <PersonAvatar id={user.id} name={name} />
             {/* On touch the name shows whole or not at all (touch-sidebar-names): the avatar alone names the control then. */}

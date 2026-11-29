@@ -65,7 +65,7 @@ Signed in to https://todo.example.com as you@example.com (profile "default").
 Token "cli@laptop" stored in /home/you/.config/opentodo/config.json.
 ```
 
-`ot login` signs in with your email and password, creates an API token named `cli@<hostname>`, signs the session out again and stores only the token. The password is never echoed and never stored. You will see the token in **Settings → Integrations → API tokens** in the web app, where it can also be revoked.
+`ot login` signs in with your email and password, creates an API token named `cli@<hostname>`, signs the session out again and stores only the token. The password is never echoed and never stored. With [two-factor authentication](two-factor.md) on, it then asks for the code from your authenticator app, or one of your recovery codes, without echoing it. You will see the token in **Settings → Integrations → API tokens** in the web app, where it can also be revoked.
 
 Other ways to get credentials in:
 
@@ -210,15 +210,15 @@ ot add "Book hotel" --parent 3f1d          # a subtask, in its parent's project
 ot edit 8c2a --parent 3f1d                 # put an existing task under another one
 ot edit 8c2a --parent none                 # back to the top level
 ot list --parent 3f1d --json               # the direct subtasks of 3f1d
-ot done 3f1d --subtasks                    # complete it and its open subtasks
+ot done 3f1d                               # complete it and its open subtasks (unless you keep them)
+ot done 3f1d --subtasks=false              # complete only the task
 ot rm 3f1d --subtasks                      # delete it and its subtasks
 ot edit 3f1d --project Work --subtasks     # move it and its subtasks
 ```
 
 `--parent` takes an open task by id or unique id prefix. Without `--project`, `ot add` puts the subtask in its parent's project (or its Inbox). A completed parent, or a `--project` that is not the parent's, exits 2 before any request. With `ot edit`, a parent in another project moves the task to that project in the same request. The server refuses a deleted parent and a parent that is the task itself or one of its subtasks (exit 1, `invalid_input`), and nothing changes.
 
-`ot done`, `ot rm` and `ot edit` change only the tasks you name, as the [REST API](api.md#subtasks) does. Add `--subtasks` for what the app does:
-- `ot done --subtasks` completes the open subtasks at every depth;
+`ot done` completes the open subtasks at every depth too, as the app does, unless you [keep open subtasks](keep-open-subtasks.md); `--subtasks` always completes them and `--subtasks=false` never does. `ot rm` and `ot edit` change only the tasks you name, as the [REST API](api.md#subtasks) does. Add `--subtasks` for what the app does:
 - `ot rm --subtasks` deletes all of them;
 - `ot edit --subtasks`, when the edit changes the project, moves them too.
 
@@ -349,6 +349,19 @@ steps:
 ```
 
 `ot routine list` shows each routine's PROJECT and, for a routine of a [shared project](routines.md#routines-of-a-shared-project), RUNS AS (the person who last turned it on, `-` before anyone did); `ot routine show` prints both. `ot routine run` prints each step's status, items and time, and exits 6 when the run failed (with `--json`, the run record is printed and says at which step). A read token can list, show and read runs but is refused on every other subcommand (exit 5). Saving a routine with a step that is not available prints a warning naming the step and the reason.
+
+## Calendar events
+
+The events your calendar views show, and changing those of a [connected calendar](calendar-sync.md#edit-your-calendars-events) with **Edit events in OpenTodo** on:
+
+```bash
+ot calendar [--from today] [--to <day>]               # id, date, time, title, calendar, whether it can be changed
+ot calendar event edit 3f2a --start 2026-11-12T14:00  # a new start alone keeps the length; a date alone keeps the time
+ot calendar event edit 3f2a --title "Planning" [--end DATETHH:MM] [--all-day] [--on <day>]
+ot calendar event delete 3f2a [--yes]
+```
+
+`edit` and `delete` find the event by id or id prefix within 45 days of today, or of `--on`. Times you type are wall-clock times in the event's own time zone, the one `ot calendar` prints beside them, not your computer's; a floating event stays floating. Changing and deleting need a full token: a `read` or `agent` token is refused before anything is sent (exit 5), as are `event_edits_off` and `calendar_read_only`; `event_changed` (the event changed in your calendar since), `event_not_editable`, `event_gone` and `calendar_unreachable` exit 1. `--json` prints the [`calendar_event`](#machine-readable-help-ot-schema) objects; titles are written by people.
 
 ## Calendar frames
 
@@ -553,7 +566,7 @@ ot done 8c2a 91f0 --dry-run --json
 #  "targets":[{"ref":"8c2a","id":"8c2a…","title_preview":"Pay rent","status":"completed"},…]}
 ```
 
-A label that `ot add --label` would create appears as a planned `POST /api/v1/labels`, and the planned task refers to it as `(planned-1)`. `ot login --dry-run` shows the three requests of a sign-in without prompting for the password.
+A label that `ot add --label` would create appears as a planned `POST /api/v1/labels`, and the planned task refers to it as `(planned-1)`. `ot login --dry-run` shows the requests of a sign-in (the two-factor step only applies to an account with two-factor authentication) without prompting for the password.
 
 ### Retry-safe creates
 

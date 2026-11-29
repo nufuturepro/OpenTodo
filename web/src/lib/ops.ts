@@ -13,6 +13,7 @@ import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { assignableIn, currentUserId, membershipMap, roleOf, scopeOf } from './sharing'
 import { memberSet } from './rotation'
 import { descendants, isDescendant } from './tree'
+import { keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
 import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
@@ -748,6 +749,8 @@ export type NewTaskInput = {
   reminders?: ReminderPhrase[]
   /** URLs typed in quick add (quick-add-links D2): link attachments written in the same batch as the task. */
   links?: string[]
+  /** Files pasted into quick add (quick-add-files D1): attachments written in the same batch as the task. */
+  files?: File[]
   /**
    * Created already done (today-closed-list D6, Log a win): `completed_at` is now and
    * `completed_by` the signed-in account, in the creating batch.
@@ -764,8 +767,7 @@ export type NewTaskInput = {
 export type Placement = 'top' | 'bottom'
 
 /** The ops of a new task without writing them, for a batch with other changes (a shared file's attachments). */
-export async function planTask(input: NewTaskInput, position?: number): Promise<{ id: string; change: Change }> {
-  const id = uuid()
+export async function planTask(input: NewTaskInput, position?: number, id = uuid()): Promise<{ id: string; change: Change }> {
   const now = Date.now()
   const at = position ?? (input.placement === 'top' && !input.parent_id ? (await topTaskPositions(1))[0] : await nextTaskPosition(now))
   let due = input.due ?? null
@@ -836,10 +838,14 @@ export async function planCompanions(input: NewTaskInput, planned: { id: string;
   return changes
 }
 
-export async function createTask(input: NewTaskInput, now = new Date()): Promise<string> {
-  const planned = await planTask(input)
-  // One batch: the task never syncs without its reminders and its time entry.
-  await mutateMany(await planCompanions(input, planned, now))
+/** Creates a task; `id` is the caller's when it chose one (a shell's quick-add reply, android-quick-add-notification D4). */
+export async function createTask(input: NewTaskInput, now = new Date(), id?: string): Promise<string> {
+  const planned = await planTask(input, undefined, id)
+  // One batch: the task never syncs without its reminders, its time entry and its files.
+  const changes = await planCompanions(input, planned, now)
+  // attachments.ts imports this module: loaded only for pasted files (quick-add-files D1).
+  if (input.files?.length) await (await import('./attachments')).withFiles([planned.id], [input], changes, mutateMany)
+  else await mutateMany(changes)
   return planned.id
 }
 
@@ -1216,7 +1222,12 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
 }
 
 async function completePlain(id: string, now: number, stops: Change[]): Promise<void> {
-  await mutateMany([...planCompletePlain(id, await liveSubtree(id), now), ...stops])
+  await mutateMany([...planCompletePlain(id, await liveSubtree(id), now, await keepsSubtasksNow()), ...stops])
+}
+
+/** Whether this account keeps open subtasks when a parent is completed (keep-open-subtasks D1): user_prefs.complete_subtasks "keep". */
+export async function keepsSubtasksNow(): Promise<boolean> {
+  return keepsOpenSubtasks(await db.userPrefs.get('me'))
 }
 
 /**
@@ -1242,7 +1253,7 @@ export async function liveSubtree(id: string): Promise<Task[]> {
  * (time-tracking "Start and stop from the web app"). The server's completion
  * paths do not: they cannot know whether the person is still working.
  */
-async function trackingStops(taskId: string, now: number): Promise<Change[]> {
+export async function trackingStops(taskId: string, now: number): Promise<Change[]> {
   const me = await currentUserId()
   if (!me) return []
   const rows = await db.timeEntries.where('task_id').equals(taskId).toArray()
@@ -1250,9 +1261,13 @@ async function trackingStops(taskId: string, now: number): Promise<Change[]> {
     .map((e) => ({ entity: 'time_entry', entityId: e.id, patch: { ended_at: Math.max(now, e.started_at) } }))
 }
 
-/** Completing a plain task completes its open descendants too (bulk-edit D4 shares it). */
-export function planCompletePlain(id: string, all: Task[], now: number): Change[] {
+/**
+ * Completing a plain task completes its open descendants too (bulk-edit D4 shares it),
+ * unless `keep`: then only the task, and its open subtasks are kept (keep-open-subtasks D4).
+ */
+export function planCompletePlain(id: string, all: Task[], now: number, keep = false): Change[] {
   const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now } }]
+  if (keep) return changes
   for (const d of descendants(id, all)) {
     const task = all.find((x) => x.id === d)
     if (task && !task.completed_at) changes.push({ entity: 'task', entityId: d, patch: { completed_at: now } })

@@ -187,6 +187,8 @@ type Server struct {
 	calsyncOn      *settings.Switch
 	calsync        *calsync.Worker
 	calsyncLimiter *rateLimiter
+	// calsyncEventLimiter limits event writes (calendar-event-edits D4).
+	calsyncEventLimiter *rateLimiter
 	// Notification channels (notification-channels): the service and the
 	// per-user limit of test messages; see channels.go.
 	channels       *channels.Service
@@ -329,6 +331,7 @@ func (s *Server) initLimiters() {
 func (s *Server) wireServices() {
 	setTrustedProxies(s.cfg.TrustedProxies, s.cfg.TrustCloudflare)
 	s.announceSetupCode()
+	s.warnSSOTrust()
 	if err := s.loadIdempotencySalt(context.Background()); err != nil {
 		// Without a stored salt keyed ids still derive per user; they are only
 		// guessable by someone who knows the user id and the key.

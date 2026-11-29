@@ -258,7 +258,7 @@ The device SHALL work out one health word per live, unarchived project from the 
 - **THEN** they show the same health word and detail for every project, and only the "Updated" phrase may differ by the minute
 
 ### Requirement: Areas in project health
-For a project whose flow is Area (project-flow "Areas"), project health SHALL skip the Quiet rule: an area with open tasks and no Late or Overdue task SHALL read On track however long it has not changed. Its progress SHALL not be computed or shown; the All projects page SHALL show "Area" in its progress cell and SHALL sort areas after projects with a progress when sorting by progress. Late and Overdue SHALL apply as for any project. Like all health, this SHALL be computed on the device, offline, with no write, and SHALL follow a flow change synced from another device without a reload.
+For a project whose flow is Area (project-flow "Areas"), project health SHALL skip the Quiet rule: an area with open tasks and no Late or Overdue task SHALL read On track however long it has not changed. Its progress SHALL not be computed or shown; the All projects page SHALL show "Area" in its progress cell and SHALL sort areas after projects with a progress when sorting by progress. Late and Overdue SHALL apply as for any project. A reusable list (reusable-lists "Reusable list mode") is restocked rather than finished, so its progress SHALL not be shown either: its progress cell SHALL stay empty, it SHALL sort with the projects that have no progress, and its health SHALL follow the rules of any project; its tasks still count in a folded parent's progress. Like all health, this SHALL be computed on the device, offline, with no write, and SHALL follow a flow change synced from another device without a reload.
 
 #### Scenario: A quiet area is fine
 - **WHEN** the area "Home" has open tasks, none overdue or late, and no change for 30 days
@@ -267,6 +267,10 @@ For a project whose flow is Area (project-flow "Areas"), project health SHALL sk
 #### Scenario: Overdue in an area
 - **WHEN** an open task of the area "Home" was due yesterday
 - **THEN** its health is Overdue with the count, as for any project
+
+#### Scenario: A reusable list has no progress
+- **WHEN** the reusable list "Groceries" holds two open items and fifteen ticked off on earlier trips
+- **THEN** its progress cell on the All projects page is empty and its project page shows no progress, while its health is worked out as for any project
 
 ### Requirement: Maintenance in project health
 For a project in maintenance (project-organization "Maintenance status"), project health SHALL keep the Late rule. When Late does not hold and the project has an open task, its health word SHALL be "Maintenance" in place of Overdue, Quiet and On track, with no detail. Its progress SHALL be computed and shown as for any project. When sorting the All projects page by health, Maintenance SHALL rank after On track and before projects with nothing open. Like all health, this SHALL be computed on the device from local rows, offline, with no write, the same on every synced device, and SHALL follow a status change synced from another member without a reload.
@@ -305,3 +309,26 @@ Below 768 px the Statistics screen SHALL have one row between the shell's bar an
 #### Scenario: Wider screens
 - **WHEN** Statistics is opened on a 768 px or a 1280 px screen
 - **THEN** the header shows the five periods as a radio group and the arrow keys change the period, as before
+
+### Requirement: Sideways regions show that they continue
+A region of the Statistics page that scrolls sideways inside itself (the heatmap, the weekday and hour grid, and a chart's table) SHALL fade out at an edge while content is hidden past that edge, and SHALL show no fade at an edge with nothing past it, so a region that fits shows none. The heatmap SHALL still open on the current week, with its fade on the side of the earlier weeks. Each region SHALL scroll with a finger, and the page itself SHALL never scroll sideways. "Show as table" SHALL open and close a chart's table on a phone as elsewhere. The fade is drawn on the device from the region's own size: it reads no data, needs no connection and writes nothing.
+
+#### Scenario: The heatmap on a phone
+- **WHEN** Statistics is open at 360 px
+- **THEN** the heatmap shows the current week at its right edge and fades out at its left edge, where the earlier weeks are
+
+#### Scenario: Scrolled part way
+- **WHEN** the user drags the weekday and hour grid sideways by half its width
+- **THEN** both of its edges fade, and the page has not moved sideways
+
+#### Scenario: At the end
+- **WHEN** the user scrolls the weekday and hour grid to its last hour
+- **THEN** only its left edge fades
+
+#### Scenario: A wide table
+- **WHEN** the user taps "Show as table" on the heatmap at 390 px
+- **THEN** the table opens under the chart, scrolls sideways inside itself, fades at its right edge, and the control reads "Hide table"
+
+#### Scenario: A region that fits
+- **WHEN** Statistics is open at 1280 px and every chart fits its panel
+- **THEN** no region shows a fade

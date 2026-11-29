@@ -81,6 +81,8 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		out["minClientVersion"] = MinClientVersion
 		// The instance themes' version (theme-instance-default D3): devices read them again when it grows.
 		out["themes"] = map[string]int64{"version": s.themesVersion(r)}
+		// What a click on a task does for accounts that have not chosen (click-default D2).
+		out["rowClick"] = map[string]string{"default": s.rowClickDefault(r)}
 	}
 	if err := s.deviceRevocation(r, out, sess, u == nil && viaCookie); err != nil {
 		s.internal(w, err)
@@ -408,6 +410,9 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		out["energy_levels"] = idOf(prefs["energy"]) == "on"
 		// And Time sectors (time-sectors D8), for the CLI's sector phrases.
 		out["time_sectors"] = idOf(prefs["time_sectors"]) == "on"
+		// And Complete subtasks with parent (keep-open-subtasks D4): `ot done`
+		// completes a task's open subtasks unless the user keeps them.
+		out["keep_open_subtasks"] = idOf(prefs["complete_subtasks"]) == "keep"
 	}
 	// Today's closed list (today-closed-list D7): the limit and today's chosen
 	// tasks, so the CLI fills Today's slots as the app does.

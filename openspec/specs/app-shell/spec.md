@@ -524,7 +524,7 @@ A sidebar group header SHALL show its label at the hint size in uppercase with i
 - **THEN** it announces "Projects, 12 items" with no count drawn, and after the group is collapsed the header shows "12" and announces the same
 
 ### Requirement: Running entry pill in the footer
-While the user has a running time entry on a screen 768 px or wider, the sidebar footer SHALL stay one row: a pill in the accent-soft tint SHALL take the place of the account name beside the avatar, holding a timer icon, the elapsed time in tabular figures (`h:mm` from one hour, ticking every minute), the task's title truncated, and a Stop control inside the pill. Activating the pill SHALL open the task; activating Stop SHALL end the entry without opening the task. The avatar SHALL stay and the account menu SHALL still open from it with the person's name as the menu's name. On the icon rail the pill SHALL show the elapsed time alone, with the title and Stop in its tooltip and menu. When no entry runs the account name SHALL be shown as before. The pill SHALL be announced once when tracking starts and once when it stops, never per tick. The elapsed time is computed from the local entry, so it is right offline and follows a stop made on another device after sync.
+While the user has a running time entry on a screen 768 px or wider, the sidebar footer SHALL stay one row: a pill in the accent-soft tint SHALL take the place of the account name beside the avatar, holding a timer icon, the elapsed time in tabular figures (`h:mm` from one hour, ticking every minute), the task's title truncated, and a Stop control inside the pill. Activating the pill SHALL open the task, or, when the entry is the running work stretch of the user's Focus session, the Focus screen with that session; activating Stop SHALL end the entry without opening the task. The avatar SHALL stay and the account menu SHALL still open from it with the person's name as the menu's name. On the icon rail the pill SHALL show the elapsed time alone, with the title and Stop in its tooltip and menu, and the menu SHALL offer "Go to Focus" in place of "Open the tracked task" for a Focus session's entry. When no entry runs the account name SHALL be shown as before. The pill SHALL be announced once when tracking starts and once when it stops, never per tick. The elapsed time is computed from the local entry, so it is right offline and follows a stop made on another device after sync.
 
 #### Scenario: Pill replaces the name
 - **WHEN** an entry on "Write the report" has run for 1 hour and 5 minutes on a 1280 px screen
@@ -533,6 +533,10 @@ While the user has a running time entry on a screen 768 px or wider, the sidebar
 #### Scenario: Stop from the pill
 - **WHEN** the user activates Stop inside the pill
 - **THEN** the entry ends with the local time, the pill is replaced by the account name without the row moving, "Tracking stopped" is announced once, and the task panel does not open
+
+#### Scenario: Pill of a Focus session
+- **WHEN** a Focus session runs and the user, on Upcoming, activates the pill's time and title
+- **THEN** the Focus screen opens with the running session, and the task panel does not open
 
 #### Scenario: Account menu while tracking
 - **WHEN** the user activates the avatar while the pill is shown
@@ -1098,3 +1102,41 @@ Below 768 px, while the app does not yet know the account, the loading skeleton 
 #### Scenario: A wide window
 - **WHEN** the app starts at 1280 px
 - **THEN** the skeleton shows rows and no bar or tab bar
+
+### Requirement: Destinations of features that are off
+The sidebar (its primary destinations, the More group or menu, the phone drawer and the Notes space switch) and Settings → Appearance → Sidebar SHALL leave out every destination of a feature the current workspace has off (`workspaces` "Workspace features"): Notes, Calendar, Habits, Focus, Routines, Review and Statistics, and Locations. A promoted destination of such a feature SHALL be left out without changing the stored promotion, and SHALL come back in its place when the feature is turned on or another workspace is current. This works offline from the cached workspace.
+
+#### Scenario: Calendar off
+- **WHEN** the current workspace has Calendar off
+- **THEN** the sidebar's primary destinations are Inbox, Today and Upcoming, and `sidebar_order` is unchanged
+
+#### Scenario: Promoted Focus
+- **WHEN** a user promoted Focus and switches to a workspace with Focus off
+- **THEN** Focus is not in the sidebar nor in Appearance → Sidebar, and switching back shows it promoted again
+
+#### Scenario: Notes off
+- **WHEN** the current workspace has Notes off
+- **THEN** the sidebar shows no Tasks and Notes switch, and the Tasks space is shown
+
+### Requirement: Add task in the sidebar
+From 768 px, the sidebar SHALL show an "Add task" item in the Tasks space, under the workspace row and the space switch and above the primary destinations, in the row's quiet tone with the phone add button's mark (a plus on the accent). With "Show shortcut hints" on, it SHALL print the quick add key (`q`) at its end; its tooltip SHALL name the key in every case, and it SHALL be a button named "Add task" that announces the key. In the icon rail it SHALL show the mark alone, its name in the tooltip. Activating it SHALL do exactly what the quick add key does on that screen outside a text field: on a list screen with a quick add, focus that quick add, whose task takes the view's defaults (the project of a project, today in Today, tomorrow in Upcoming, the label of a label, the location of a location, parked in Someday, assigned to the user in Assigned to me); elsewhere, open the command bar in Add mode, which takes the defaults of "Add mode". It SHALL NOT be shown in the phone drawer, where the add button is, nor in the Notes space. The phone's floating add button SHALL carry the same name, "Add task". Adding works offline through the same local operation as every quick add.
+
+#### Scenario: Today
+- **WHEN** the user is in Today and clicks Add task
+- **THEN** the list's quick add has focus, and a task typed there and added is due today
+
+#### Scenario: A project
+- **WHEN** the user is in the project Work and clicks Add task, types `Draft agenda` and presses Enter
+- **THEN** the task is added to Work
+
+#### Scenario: A screen without a quick add
+- **WHEN** the user is in Trash and clicks Add task
+- **THEN** the command bar opens in Add mode with its field focused, and a task added there goes to the Inbox
+
+#### Scenario: Keyboard
+- **WHEN** the user tabs to Add task and presses Enter
+- **THEN** the same happens as on a click, and the button is announced as "Add task" with the key `q`
+
+#### Scenario: Phone
+- **WHEN** the screen is narrower than 768 px and the user opens the menu
+- **THEN** the drawer has no Add task item and the floating add button, named "Add task", stays the way to add

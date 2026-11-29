@@ -8,8 +8,9 @@ import type { ProposedChange } from './assistantTypes'
 import { addDaysISO, logicalToday, weekStartOf } from './dates'
 import { db, tableOf } from './db'
 import { memberSet } from './rotation'
-import { getDeviceId, planCompletePlain, planProjectChange, type Change } from './ops'
+import { getDeviceId, keepsSubtasksNow, planCompletePlain, planProjectChange, type Change } from './ops'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
+import { refusedSeries, withNotMoved } from './seriesDates'
 import { assignableIn, canEditTask, currentUserId, membershipMap, scopeOf } from './sharing'
 import { descendants } from './tree'
 import type { Membership, Priority, Task } from './types'
@@ -33,7 +34,7 @@ export function mergeChanges(changes: Change[]): Change[] {
 export const allCompleted = (tasks: readonly Task[]): boolean => tasks.length > 0 && tasks.every((task) => !!task.completed_at)
 
 /** Complete the open tasks (series roll forward, subtrees complete), or reopen when all are completed. */
-export function planComplete(tasks: readonly Task[], all: Task[], now: number, today: string, memberships?: Map<string, Membership>): Change[] {
+export function planComplete(tasks: readonly Task[], all: Task[], now: number, today: string, memberships?: Map<string, Membership>, keep = false): Change[] {
   if (allCompleted(tasks)) return planReopen(tasks)
   const out: Change[] = []
   for (const task of tasks) {
@@ -42,7 +43,7 @@ export function planComplete(tasks: readonly Task[], all: Task[], now: number, t
     const members = task.project_id ? memberSet(memberships?.get(task.project_id)) : undefined
     const plan = rule ? planCompletion(task, rule, all, now, today, members) : null
     if (plan && plan.kind === 'roll') out.push(...plan.changes)
-    else out.push(...planCompletePlain(task.id, all, now))
+    else out.push(...planCompletePlain(task.id, all, now, keep))
   }
   return mergeChanges(out)
 }
@@ -201,12 +202,18 @@ export async function applyBulk(ids: readonly string[], action: BulkAction, opts
   switch (action.kind) {
     case 'complete': {
       const reopen = allCompleted(tasks)
-      changes = planComplete(tasks, all, now, today, await membershipMap())
+      changes = planComplete(tasks, all, now, today, await membershipMap(), await keepsSubtasksNow())
       label = bulkLabel(reopen ? { kind: 'reopen' } : action, reopen ? tasks.length : tasks.filter((task) => !task.completed_at).length)
       break
     }
     case 'priority': changes = planPriority(tasks, action.priority); label = bulkLabel(action, tasks.length); break
-    case 'due': changes = planDue(tasks, action.pick, today); label = bulkLabel(action, tasks.length); break
+    case 'due': {
+      // A series is never put on one of its own records (#1971): left as it is and counted.
+      const kept = refusedSeries(planDue(tasks, action.pick, today), all)
+      changes = kept.changes
+      label = withNotMoved(kept.changes.length ? bulkLabel(action, kept.changes.length) : '', kept.refused)
+      break
+    }
     case 'label': changes = planLabels(tasks, action.labelId, action.add); label = bulkLabel(action, changes.length); break
     case 'trash': changes = planTrash(tasks, all, now); label = bulkLabel(action, tasks.length); break
   }
@@ -235,12 +242,14 @@ export function groupDueLabel(pick: Exclude<DuePick, null>, moved: number, total
 export async function applyGroupDue(ids: readonly string[], pick: Exclude<DuePick, null>, opts: { today?: string } = {}): Promise<BulkResult> {
   const today = opts.today ?? logicalToday()
   await getDeviceId()
-  const { tasks } = await readTicked(ids)
+  const { tasks, all } = await readTicked(ids)
   const memberships = await membershipMap()
   const editable = tasks.filter((task) => canEditTask(task, memberships))
-  const label = groupDueLabel(pick, editable.length, tasks.length)
-  const entry = editable.length ? await applyBatch(await toProposed(planDue(editable, pick, today)), { source: 'bulk', label }) : null
-  return { undoId: entry?.id ?? null, label, count: editable.length }
+  // A series is never put on one of its own records (#1971): counted with the tasks left as they are.
+  const { changes } = refusedSeries(planDue(editable, pick, today), all)
+  const label = groupDueLabel(pick, changes.length, tasks.length)
+  const entry = changes.length ? await applyBatch(await toProposed(changes), { source: 'bulk', label }) : null
+  return { undoId: entry?.id ?? null, label, count: changes.length }
 }
 
 /**

@@ -15,12 +15,12 @@ import { t } from '../lib/i18n'
 import { roleName } from '../lib/roleNames'
 import { inMaintenance } from '../lib/reviewCadence'
 import { useLiveTasks, useOpenTaskCount } from '../lib/liveTasks'
-import { percentOf, projectProgressOf, shareOf } from '../lib/progress'
-import { projectFlowOf } from '../lib/flow'
+import { percentOf, projectProgressOf, shareOf, showsProgress } from '../lib/progress'
 import { useProjectViewMode, useShowCompletedPref } from '../lib/liveData'
 import { saveShowCompleted } from '../lib/sections'
 import { isReusable } from '../lib/reusable'
 import { printItems } from './menus/printItem'
+import { composing } from '../lib/composeKey'
 
 export { moveTargets, projectMenuGroups, type MoveTarget } from './menus/projectMenu'
 
@@ -56,9 +56,9 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
   const [publicLinks, setPublicLinks] = useState(0)
 
   const openTasks = useOpenTaskCount(project.id)
-  // The project's own progress beside its title (task-progress D4): the All projects rule, patched per write; an area never finishes, so it has none.
+  // The project's own progress beside its title (task-progress D4): the All projects rule, patched per write; an area never finishes and a reusable list is restocked, so neither has one (showsProgress).
   const liveTasks = useLiveTasks()
-  const share = liveTasks && projectFlowOf(project) !== 'area' ? shareOf(projectProgressOf(liveTasks).get(project.id)) : null
+  const share = liveTasks && showsProgress(project) ? shareOf(projectProgressOf(liveTasks).get(project.id)) : null
   const percent = share === null ? null : percentOf(share)
   // "Show completed tasks" (project-completed-section): a preference of this device, in the list and the board (board-completed-column D1).
   const layoutMode = useProjectViewMode(project.id)
@@ -110,9 +110,9 @@ export function ProjectHeader({ project, userId, actions, layout, subtitle, phon
 
   const title = currentNameEdit ? (
     <input className="ui-input max-w-xs text-h1 font-semibold" autoFocus value={currentNameEdit.value} onChange={(e) => setNameEdit({ projectId: project.id, value: e.target.value })} aria-label={t('Project name')}
-      onBlur={() => void save()} onKeyDown={(e) => { if (e.key === 'Enter') void save(); if (e.key === 'Escape') setNameEdit(null) }} />
+      onBlur={() => void save()} onKeyDown={(e) => { if (composing(e)) return; if (e.key === 'Enter') void save(); if (e.key === 'Escape') setNameEdit(null) }} />
   ) : editable ? (
-    <Tooltip label={t('Rename')}><button type="button" className="user-text min-w-0 truncate rounded-control text-left hover:bg-sunken dark:hover:bg-raised" onClick={startEditing} data-project-name>{project.name}</button></Tooltip>
+    <Tooltip label={t('Rename')}><button type="button" className="user-text min-w-0 truncate rounded-control text-start hover:bg-sunken dark:hover:bg-raised" onClick={startEditing} data-project-name>{project.name}</button></Tooltip>
   ) : <span className="user-text min-w-0 truncate" data-project-name>{project.name}</span>
 
   // The list page waits for the membership (audit M12), so this row has its final content at first paint.
