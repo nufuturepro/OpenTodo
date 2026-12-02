@@ -3,7 +3,7 @@
 // device through deviceStorage, like RowSwipe's swipe cue, and only where the gesture
 // happens (a fine pointer never needs it; TaskListView gates it).
 import { useState, type ReactNode } from 'react'
-import { Notice } from '../../ui'
+import { Button, Notice } from '../../ui'
 import { t } from '../../lib/i18n'
 import { readString, writeString } from '../../lib/deviceStorage'
 
@@ -21,10 +21,10 @@ export function GripHint(): ReactNode {
   return (
     <div className="hint-in mb-3" data-grip-hint>
       <Notice action={
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" data-grip-hint-dismiss
+        <Button variant="secondary" size="sm" data-grip-hint-dismiss
           onClick={() => { setDismissed(true); writeString(HINT_KEY, '1') }}>
           {t('Got it')}
-        </button>
+        </Button>
       }>
         {t('Press and hold a task’s grip to select it.')}
       </Notice>

@@ -42,7 +42,7 @@ oapi-codegen -generate types,client -package opentodo openapi.json > opentodo.go
 
 The server allows any site to read the description (`Access-Control-Allow-Origin: *`), so a browser-based viewer can load it straight from your server; the API itself still needs a token, and other sites only if the owner [allows them](#calling-the-api-from-another-site).
 
-What it does not cover: the op payloads of [`/api/v1/sync`](sync.md) beyond their envelope, [CalDAV](caldav.md), [MCP](mcp.md) and [webhook payloads](webhooks.md). A few fields the generator can't type are left open (`{}`); this page has their shapes. Within 1.x the description only grows, like the API ([stability](stability.md)).
+What it does not cover: the op payloads of [`/api/v1/sync`](sync.md) beyond their envelope, [CalDAV](caldav.md), [MCP](mcp.md) and [webhook payloads](webhooks.md). A response field marked `required` is in every answer of this server's version; a client may still meet an older 1.x server that does not send fields added since. A map is an object with `additionalProperties`. A few fields the generator can't type are left open (`{}`); this page has their shapes. Within 1.x the description only grows, like the API ([stability](stability.md)).
 
 ## Authentication
 
@@ -828,7 +828,7 @@ curl -sS -X POST "$OT/api/v1/tasks/<study>/split" -H "Authorization: Bearer $TOK
 
 ### Quick-add parse
 
-`POST /api/v1/quick-add/parse` reads one line with the grammar of the app's quick add (OpenSpec `extension-v2`), so a client without the web parser can preview and save a line the same way. Body: `{"line": "…", "url"?: "…", "today"?: "YYYY-MM-DD", "now"?: "HH:MM", "day_parts"?: true}`; `day_parts` turns the [part phrases](day-parts.md#type-it) on or off, and when it is absent the account's Day parts preference decides (`GET /api/v1/me` `day_parts`), so a client that leaves it out reads lines like the app; send `today` and `now` from the device, which wins over the server's clock (that falls back to the email digest's time zone, else UTC). The line is read in the account's interface language, then the request's `Accept-Language`, then English, with the account's date order, week start and its projects and labels (encrypted names cannot be matched).
+`POST /api/v1/quick-add/parse` reads one line with the grammar of the app's quick add (OpenSpec `extension-v2`), so a client without the web parser can preview and save a line the same way. Body: `{"line": "…", "url"?: "…", "today"?: "YYYY-MM-DD", "now"?: "HH:MM", "day_parts"?: true}`; `day_parts` turns the [part phrases](day-parts.md#type-it) on or off, and when it is absent the account's Day parts preference decides (`GET /api/v1/me` `day_parts`), so a client that leaves it out reads lines like the app; send `today` and `now` from the device, which wins over the server's clock (that falls back to the email digest's time zone, else UTC). `now` also sets the date: a time without a date that is already past at `now` is due the next day (`Get milk at 4pm` at 16:05 is tomorrow), so send the device's own time; `today 4pm` keeps today. The line is read in the account's interface language, then the request's `Accept-Language`, then English, with the account's date order, week start and its projects and labels (encrypted names cannot be matched).
 
 The answer is `{title, fields, chips, unmatched, origin}`:
 
@@ -860,6 +860,8 @@ curl -X PATCH -H "Authorization: Bearer $T" -d '{"status":"maintenance"}' $BASE/
 curl -X PATCH -H "Authorization: Bearer $T" -d '{"status":"paused"}' $BASE/api/v1/projects/$PROJECT
 # 400 {"error":{"code":"invalid_input","message":"project.status must be active or maintenance, got \"paused\""}}
 ```
+
+`no_next_action` (boolean) is `true` for a project that needs no next action (OpenSpec change `loop-next-structure`, guide: [Place](method/place.md#projects-that-never-have-a-next-step)): it is never stalled or without a next action, in the app and in the weekly digest, while its tasks and health are unchanged. It is shared with the project's members and written by the owner and admins (`403` for editors and viewers). Every representation carries it, `false` when it was never set; a value that is not a boolean is refused with `400 invalid_input`. The agent tools' `update_project` accepts it and their project output carries it.
 
 `reusable` and `aisles` (booleans) are the reusable-list mode (OpenSpec change `reusable-lists`, guide: [Reusable lists](reusable-lists.md)). Every representation carries both, `false` when never set; `aisles` reads `false` while `reusable` is `false`. Editors, admins and the owner may write them (`403` for viewers); anything but `true` or `false` is `400 invalid_input`.
 
@@ -1020,7 +1022,7 @@ A saved view is a named filter query with presentation options (OpenSpec `custom
 | `name` | string | required on create, must not be blank |
 | `query` | string | required on create for list views; must parse under the grammar in [`docs/filters.md`](filters.md), at most 4,096 characters and 64 levels of `(` and `!`; otherwise 400 with the parser's message (`view.query: Unknown term "urgent" at position 6`); may be empty for dashboards |
 | `kind` | `"list"` or `"dashboard"` | default `list`; cannot be changed after creation |
-| `group_by` | `"project"`, `"due"`, `"priority"`, `"label"` or `"none"` | default `project` |
+| `group_by` | `"project"`, `"due"`, `"deadline"`, `"priority"`, `"label"` or `"none"` | default `project` |
 | `sort_by` | `due`, `priority`, `position`, `created`, `deadline`, `title`, `urgency` or `field:<definition-id>` (canonical UUID) | default `due` (undated tasks last; tasks without a deadline last under `deadline`); `urgency` orders by the [urgency score](urgency-order.md), computed on each device and never stored |
 | `sort_dir` | `"asc"` or `"desc"` | default `asc`; for `priority`, `desc` lists priority 1 first; for `urgency`, `asc` lists the most urgent first (like a rank, so a client without the order shows the view's default order, not its reverse) |
 | `pinned` | boolean | shown in the sidebar's Favourites group (every view is listed in the Views group); default `false` |
@@ -2741,7 +2743,7 @@ An option outside the allowed set, or a query that does not parse, is refused an
 ```bash
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"p1","group_by":"colour"}'
-# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, priority, label, none"}}
+# 400 {"error":{"code":"invalid_input","message":"view.group_by must be one of project, due, deadline, priority, label, none"}}
 curl -sS "$OT/api/v1/views" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name":"x","query":"@work p1"}'
 # 400 {"error":{"code":"invalid_input","message":"view.query: Expected \"\u0026\" or \"|\" before \"p1\" at position 7"}}

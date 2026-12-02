@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// The sidebar scrolls as one (OpenSpec change ux-overhaul, app-shell "Sidebar
-// structure"): the name and primary destinations are pinned at the top, Help and
-// the account at the bottom, and views, projects and labels share one scroller.
+// The sidebar scrolls as one (OpenSpec changes ux-overhaul and sidebar-small-screens,
+// app-shell "Sidebar structure"): the workspace row is pinned at the top, the account
+// at the bottom, and the destinations, views, projects and labels share one scroller.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setPromoted } from '../lib/appearance'
@@ -55,7 +55,7 @@ function openGroups(...ids: ('labels' | 'filters')[]) {
 
 
 describe('one scroller', () => {
-  it('only the middle part scrolls; More and labels live in it, the account row and the primary navigation outside it', async () => {
+  it('everything between the workspace row and the footer scrolls as one, the destinations included (sidebar-small-screens, issue 2193)', async () => {
     for (let i = 0; i < 40; i++) await createProject({ name: `Project ${i}` })
     await createLabel({ name: 'errand' })
     openGroups('labels')
@@ -71,14 +71,16 @@ describe('one scroller', () => {
     expect(labels).toBeTruthy()
     expect(scroller.contains(labels)).toBe(true)
     expect(side.querySelector('nav[aria-label="Projects"]')!.contains(labels)).toBe(false)
-    // More is an inline group in the scroller; only the collapsed rail shows it as a popup menu.
-    expect(scroller.contains(side.querySelector('[data-testid="sidebar-more"]'))).toBe(true)
-    expect(side.querySelector('[data-sidebar-more-menu]')).toBeNull()
-    // Pinned ends: Inbox and the account row are outside the scroller.
+    // On a desktop More is a menu among the primary destinations (sidebar-compact-desktop), and both scroll with the groups:
+    // many promoted destinations on a short screen never leave the projects without room.
+    expect(side.querySelector('nav[data-sidebar-primary] [data-sidebar-more-menu]')).not.toBeNull()
+    expect(scroller.contains(side.querySelector('nav[data-sidebar-primary]'))).toBe(true)
     const inbox = [...side.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith('Inbox'))!
+    expect(scroller.contains(inbox)).toBe(true)
+    // Pinned ends: the workspace row and the account row are outside the scroller.
     const account = side.querySelector('[data-account-menu]')!
     expect(account.textContent).toContain('Ada')
-    expect(scroller.contains(inbox)).toBe(false)
+    expect(scroller.contains(side.querySelector('[data-sidebar-header]'))).toBe(false)
     expect(scroller.contains(account)).toBe(false)
     expect(side.querySelector('[data-sidebar-footer]')!.contains(account)).toBe(true)
     await r.unmount()
@@ -91,8 +93,7 @@ const moreItems = (root: ParentNode) => [...moreOf(root).querySelectorAll('[data
 const moreToggle = (root: ParentNode) => moreOf(root).querySelector<HTMLButtonElement>('button[aria-expanded]')!
 
 describe('primary destinations and More (ux-overhaul 4.1)', () => {
-  // The inline More group is the layout whenever the sidebar is expanded (touch as before, and now desktop too);
-  // only the collapsed rail keeps the popup menu. touchScreen() still drives the touch-size counts below.
+  // The inline More group is the touch layout (sidebar-compact-desktop); the desktop menu is tested below.
   beforeEach(touchScreen)
 
   it('on a touch screen the More group scrolls with the groups, so opening it on a short phone screen cannot squeeze the scroller away (sidebar-drawer-scroll)', async () => {
@@ -100,6 +101,20 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await waitFor(() => !!r.container.querySelector('[data-testid="sidebar-more"] button[aria-expanded]'), 'the More group')
     expect(r.container.querySelector('[data-sidebar-scroll]')!.contains(moreOf(r.container))).toBe(true)
     expect(r.container.querySelector('[data-sidebar-more-menu]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('the closed More heading carries the review-due dot with its words (quiet-sidebar, the fork keeps it)', async () => {
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
+    await waitFor(() => !!r.container.querySelector('[data-testid="sidebar-more"] button[aria-expanded]'), 'the More group')
+    const toggle = moreToggle(r.container)
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    await waitFor(() => !!toggle.querySelector('[data-review-due-more]'), 'the review marker on the closed heading')
+    expect(toggle.querySelector('[data-review-due-more] [data-dot]')).not.toBeNull()
+    expect(spokenText(toggle)).toBe('More, Review due · no weekly review yet')
+    // The Review entry keeps its own marker once More is open.
+    await click(toggle)
+    await waitFor(() => !!moreOf(r.container).querySelector('[data-destination="review"] [data-review-due]'))
     await r.unmount()
   })
 
@@ -235,30 +250,40 @@ describe('unread changes on a project row (quiet-unread D3)', () => {
 })
 
 describe('the desktop sidebar (sidebar-compact-desktop)', () => {
-  it('shows More as an inline group after the primary destinations; a chosen destination navigates; the review due marker is on its header', async () => {
+  const menuItems = () => [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((b) => b.getAttribute('data-menu-label'))
+  const moreButton = (root: ParentNode) => root.querySelector<HTMLButtonElement>('[data-sidebar-more-menu] button[aria-haspopup="menu"]')!
+
+  it('opens More as a menu from a group-style heading; a chosen item navigates; the review due marker is on Review (sidebar-v2 D7)', async () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => !!r.container.querySelector('[data-testid="sidebar-more"]'), 'the sidebar')
-    // On desktop More is an inline collapsible group in the scroller, not a popup menu.
-    expect(r.container.querySelector('[data-sidebar-more-menu]')).toBeNull()
-    const group = r.container.querySelector('[data-testid="sidebar-more"]')!
-    expect(group).not.toBeNull()
-    const toggle = moreToggle(r.container)
-    expect(toggle.getAttribute('aria-expanded')).toBe('false')
-    // Never reviewed: the review-due dot rides on the closed group's header, its words in the name.
-    await waitFor(() => !!toggle.querySelector('[data-review-due-more]'), 'the review marker on the header')
-    expect(toggle.querySelector('[data-dot]')).not.toBeNull()
-    expect(spokenText(toggle)).toBe('More, Review due · no weekly review yet')
-    await click(toggle)
-    await waitFor(() => moreItems(r.container).length > 0)
-    expect(moreItems(r.container)).toEqual(['loop', 'next', 'waiting', 'anytime', 'someday', 'completed', 'review', 'stats', 'focus', 'places', 'rules', 'trash', 'filter'])
-    // Choosing one navigates.
-    await click(r.container.querySelector<HTMLElement>('[data-sidebar-item][data-destination="someday"]')!)
+    await waitFor(() => !!moreButton(r.container), 'the More menu button')
+    expect(r.container.querySelector('[data-testid="sidebar-more"]')).toBeNull()
+    const trigger = moreButton(r.container)
+    expect(trigger.getAttribute('aria-label')).toBeNull()
+    // A group heading: the label alone, no icon and no marker, even with the review due.
+    expect(trigger.textContent).toBe('More')
+    expect(trigger.className).toContain('uppercase')
+    expect(trigger.querySelector('[data-icon="ellipsis"]')).toBeNull()
+    expect(trigger.querySelector('[data-dot]')).toBeNull()
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    await click(trigger)
+    // The review state arrives on its own: wait for its marker on the Review entry.
+    await waitFor(() => menuItems().length > 0 && !!document.querySelector('[data-menu-label="Review"]')?.textContent?.includes('Review due'), 'the More menu with Review due')
+    expect(menuItems()).toEqual(['Loop home', 'Next', 'Waiting', 'Anytime', 'Someday', 'Completed', 'Review', 'Statistics', 'Focus', 'Locations', 'Routines', 'Trash', 'New view'])
+    // Never reviewed: the dot and the words are on the Review entry.
+    const reviewItem = document.querySelector('[data-menu-label="Review"]')!
+    expect(reviewItem.textContent).toContain('Review due')
+    expect(reviewItem.querySelector('[data-menu-marker] [data-dot]')).not.toBeNull()
+    await click(document.querySelector<HTMLElement>('[data-menu-label="Someday"]')!)
     await waitFor(() => window.location.pathname === '/someday')
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    // While a More destination is open, the More heading is marked as the current place.
+    await r.rerender(<Sidebar route={{ view: 'someday' }} user={user} />)
+    expect(moreButton(r.container).getAttribute('aria-current')).toBe('true')
     await r.unmount()
   })
 
-  it('puts Search beside the name; the footer is one row with the account menu, the bell, the sync dot and collapse', async () => {
-    const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} onToggleCollapse={() => {}} />)
+  it('puts Search beside the name; the footer is one row with the account menu, the bell and collapse', async () => {
+    const r = await render(<Sidebar route={{ view: 'help' }} user={user} onSearch={() => {}} onShortcuts={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-palette-button]') && !!r.container.querySelector('[data-sidebar-footer] [data-footer-icons]'), 'the header and footer')
     const search = r.container.querySelector('[data-palette-button]')!
     expect(search.getAttribute('aria-label')).toBe('Search and commands')
@@ -286,7 +311,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
       expect(r.container.querySelector('[data-sidebar-footer] [data-account-menu]')).not.toBeNull()
       await r.unmount()
     } finally { window.matchMedia = original }
-    const rail = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} collapsed onToggleCollapse={() => {}} />)
+    const rail = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} collapsed />)
     await waitFor(() => !!rail.container.querySelector('[data-sidebar-footer] [data-palette-button]'), 'the rail footer')
     expect(rail.container.querySelector('[data-sidebar-footer] [data-palette-button]')).not.toBeNull()
     expect(rail.container.querySelector('[data-account-menu]')?.getAttribute('aria-label')).toBe('Account menu for Ada')
@@ -297,7 +322,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => !!r.container.querySelector('[data-sidebar-group="Projects"]'), 'the groups')
     const groups = () => [...r.container.querySelectorAll('[data-sidebar-group]')].map((g) => g.getAttribute('data-sidebar-group'))
-    expect(groups()).toEqual(['More', 'Projects'])
+    expect(groups()).toEqual(['Projects'])
     expect(r.container.textContent).not.toContain('Save a filter')
     expect(r.container.textContent).not.toContain('No labels yet')
     await createView({ name: 'Errands', query: 'today', pinned: false })
@@ -305,7 +330,7 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     await createLabel({ name: 'errand' })
     await waitFor(() => groups().includes('Labels'))
     // The order is Projects, Labels, Filters (sidebar-favourites D5); an unpinned filter adds no Favourites group.
-    expect(groups()).toEqual(['More', 'Projects', 'Labels', 'Views'])
+    expect(groups()).toEqual(['Projects', 'Labels', 'Views'])
     await r.unmount()
   })
 
@@ -340,15 +365,13 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
 
   it('collapsed to icons, the rail keeps every destination with its name for assistive technology and no group headings', async () => {
     await createProject({ name: 'Home' })
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} collapsed onToggleCollapse={() => {}} />)
+    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} collapsed />)
     await waitFor(() => r.container.querySelector('[data-project-id]') !== null)
     expect(r.container.querySelector('[data-sidebar-collapsed]')).toBeTruthy()
     expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'day'])
     const inbox = r.container.querySelector('[data-destination="inbox"]')!
     expect(inbox.querySelector('.sr-only')?.textContent).toBe('Inbox')
     expect(inbox.querySelector('[data-count]')).toBeNull()
-    expect(r.container.querySelector('[data-sidebar-collapse]')?.getAttribute('aria-expanded')).toBe('false')
-    expect(r.container.querySelector('[data-sidebar-collapse]')?.getAttribute('aria-label')).toBe('Expand sidebar')
     expect(r.container.textContent).not.toContain('Projects')
     expect(r.container.textContent).not.toContain('OpenTodo')
     await r.unmount()
@@ -375,6 +398,15 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
       await waitFor(() => aside().getAttribute('data-sidebar-width') === 'collapsed')
       expect(document.querySelector('[role="separator"][aria-label="Resize sidebar"]')).toBeNull()
       await key(document.body, '[')
+      await waitFor(() => aside().getAttribute('data-sidebar-width') === '22.5')
+      // The toggle sits on the sidebar's edge, not in the page header (sidebar-edge-toggle D2).
+      const edge = () => aside().querySelector<HTMLButtonElement>('button[data-sidebar-edge]')!
+      expect(document.querySelector('[data-page-header] [data-sidebar-toggle]')).toBeNull()
+      expect([edge().getAttribute('aria-label'), edge().getAttribute('aria-expanded'), edge().getAttribute('aria-controls')]).toEqual(['Hide sidebar', 'true', aside().id])
+      await click(edge())
+      await waitFor(() => aside().getAttribute('data-sidebar-width') === 'collapsed')
+      expect([edge().getAttribute('aria-label'), edge().getAttribute('aria-expanded')]).toEqual(['Show sidebar', 'false'])
+      await click(edge())
       await waitFor(() => aside().getAttribute('data-sidebar-width') === '22.5')
       // The calendar keeps [ for its range.
       navigate({ view: 'day' })
@@ -734,7 +766,7 @@ describe('favourites (sidebar-favourites 2.2, 2.3, 3.2)', () => {
     await waitFor(() => favRows(r.container).length === 3)
     // The Website launch count is its whole subtree's (5), whatever the tree's fold state.
     await waitFor(() => favRows(r.container).join('|') === 'Website launch 5|Deep work 4|errand 3')
-    expect(groups(r.container)).toEqual(['More', 'Favourites', 'Projects', 'Labels', 'Views'])
+    expect(groups(r.container)).toEqual(['Favourites', 'Projects', 'Labels', 'Views'])
     // Move "Deep work" to the top from its menu in the Favourites group.
     const deepRow = r.container.querySelector(`[data-favourite-row="view:${deep}"]`)!
     await click(deepRow.querySelector('button[aria-label="Menu for view Deep work"]')!)
@@ -1038,41 +1070,49 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
   })
 
   describe('rhythm markers as one dot', () => {
-    // More is an inline group now: its closed header button carries the marker.
-    const moreButton = (root: ParentNode) => moreToggle(root)
-    it('Review due on More: a dot after the label, no text badge, the words in its name and the menu description', async () => {
+    const moreButton = (root: ParentNode) => root.querySelector<HTMLButtonElement>('[data-sidebar-more-menu] button[aria-haspopup="menu"]')!
+
+    // sidebar-v2 D7: More carries no marker; the dot and its words are on the Review entry.
+    const reviewItem = () => document.querySelector('[data-menu-label="Review"]')
+    it('Review due: no dot on More; one dot on the Review entry, the words in its description', async () => {
       await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now() - 9 * DAY, _clock: {} })
       const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-      await waitFor(() => spokenText(moreButton(r.container)) === 'More, Review due · last weekly review 9 days ago')
+      await waitFor(() => !!moreButton(r.container), 'the More menu button')
       const trigger = moreButton(r.container)
       expect(visibleText(trigger)).toBe('More')
-      expect(trigger.querySelectorAll('[data-dot]')).toHaveLength(1)
-      expect(spokenText(trigger)).toBe('More, Review due · last weekly review 9 days ago')
-      expect(trigger.innerHTML).not.toContain('data-hue')
+      expect(spokenText(trigger)).toBe('More')
+      expect(trigger.querySelector('[data-dot]')).toBeNull()
       await click(trigger)
-      await waitFor(() => !!r.container.querySelector('[data-destination="review"]'))
-      expect(spokenText(r.container.querySelector('[data-destination="review"]')!)).toContain('Review due · last weekly review 9 days ago')
+      await waitFor(() => !!reviewItem()?.textContent?.includes('Review due · last weekly review 9 days ago'))
+      expect(reviewItem()!.querySelectorAll('[data-dot]')).toHaveLength(1)
+      expect(reviewItem()!.innerHTML).not.toContain('data-hue')
+      // The review is read by now, and More still carries no dot.
+      expect(trigger.querySelector('[data-dot]')).toBeNull()
       await r.unmount()
     })
 
-    it('Due in Companion: the dot names the Monthly look too, and a finish on another device removes it', async () => {
+    it('Due in Companion: the Review entry names the Monthly look too, and a finish on another device removes its dot', async () => {
       await setMethodMode('companion')
       await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now() - 9 * DAY, monthly_at: Date.now() - 40 * DAY, _clock: {} })
       const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-      await waitFor(() => spokenText(moreButton(r.container)) === 'More, Review due · last weekly review 9 days ago; the Monthly look is due')
+      await waitFor(() => !!moreButton(r.container), 'the More menu button')
+      await click(moreButton(r.container))
+      await waitFor(() => !!reviewItem()?.textContent?.includes('Review due · last weekly review 9 days ago; the Monthly look is due'))
+      expect(reviewItem()!.querySelector('[data-review-due]')).not.toBeNull()
+      expect(moreButton(r.container).querySelector('[data-dot]')).toBeNull()
       await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now(), monthly_at: Date.now(), _clock: {} })
-      await waitFor(() => !moreButton(r.container).querySelector('[data-review-due-more]'))
+      await waitFor(() => !reviewItem()?.querySelector('[data-review-due]'))
       await r.unmount()
     })
 
     it('Lists only: no marker; the Review item in the More menu reads "Last review yesterday"', async () => {
       await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', completed_at: Date.now() - DAY, _clock: {} })
       const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => !r.container.querySelector('[data-review-due-more]'))
-    await click(moreButton(r.container))
-    await waitFor(() => !!r.container.querySelector('[data-destination="review"]'))
-    await waitFor(() => (r.container.querySelector('[data-destination="review"]')?.getAttribute('aria-description') ?? '').includes('Last review yesterday'), 'the review description')
-    await r.unmount()
+      await waitFor(() => !!moreButton(r.container), 'the More menu button')
+      await click(moreButton(r.container))
+      await waitFor(() => !!document.querySelector('[data-menu-label="Review"]')?.textContent?.includes('Last review'), 'the Review entry with the last review')
+      expect(document.querySelector('[data-menu-label="Review"]')!.textContent).toContain('Last review yesterday')
+      await r.unmount()
     })
 
     it('Open Loops first in the morning: the primary Review entry carries one dot naming the Daily check', async () => {
@@ -1184,17 +1224,19 @@ describe('the start guide entry (moments-and-onboarding 3.3)', () => {
     await r2.unmount()
   })
 
-  it('in the desktop More group: the entry with its count, then Hide; absent before the guide is finished', async () => {
+  it('in the desktop More menu: the entry with its count, then Hide; absent before the guide is finished', async () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => !!moreToggle(r.container), 'the More group')
-    await click(moreToggle(r.container))
-    await waitFor(() => moreItems(r.container).length > 0, 'the More group open')
+    const more = () => r.container.querySelector<HTMLButtonElement>('[data-sidebar-more-menu] button[aria-haspopup="menu"]')!
+    await waitFor(() => !!more(), 'the More menu button')
+    await click(more())
+    await waitFor(() => !!document.querySelector('[role="menu"]'))
     expect(entry()).toBeNull()
+    await key(document.querySelector('[role="menu"]')!, 'Escape')
     await guideDone()
-    await waitFor(() => !!entry(), 'the start guide entry')
+    await click(more())
+    await waitFor(() => !!entry())
     expect(entry()!.textContent).toContain('0 of 3 done')
-    await click(document.querySelector<HTMLElement>('[data-start-guide-menu]')!)
-    await waitFor(() => !!document.querySelector('[role="menu"] [data-start-guide-hide]'), 'the Hide action')
+    expect(document.querySelector('[role="menu"] [data-start-guide-hide]')).not.toBeNull()
     await r.unmount()
   })
 

@@ -23,7 +23,7 @@ upstream → pixari/OpenTodo           (upstream; redirects to OpenTodoApp/OpenT
 
 ## Branches, tags and versions
 
-- `release-X.Y.Z` branches are the shipped lines; the current one is `release-1.12.0`.
+- `release-X.Y.Z` branches are the shipped lines; the current one is `release-1.13.3`.
   `main` is the older development line (it still carries the 1.4.2-era history and does
   not contain the 1.5-onward release lines; see the cutover below).
 - Every synced upstream release is marked with a local tag **`upstream-vX.Y.Z`**
@@ -31,7 +31,7 @@ upstream → pixari/OpenTodo           (upstream; redirects to OpenTodoApp/OpenT
   is this fork's exact delta on top of that release.
 - Fork releases are tagged **`opentodo-X.Y.Z-N`** (for example `opentodo-1.5.0-1`)
   and published by CI (binaries, GitHub release). The in-app version string comes from
-  the build's `VERSION` argument, so a server built from `release-1.12.0` reads `v1.12.0`.
+  the build's `VERSION` argument, so a server built from `release-1.13.3` reads `v1.13.3`.
 - Feature work happens on branches off the current release line; merge back with a PR.
 
 ## When upstream re-creates its history (the 1.5.0 cutover)

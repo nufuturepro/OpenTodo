@@ -83,7 +83,7 @@ describe('display mode', () => {
 
 describe('entrance motion', () => {
   it('a menu overlay mounts with the entrance class', async () => {
-    const { ActionMenu } = await import('./menus/ActionMenu')
+    const { ActionMenu } = await import('../ui/ActionMenu')
     const r = await render(<ActionMenu label="Menu for thing" groups={[{ items: [{ kind: 'action', id: 'do', label: 'Do thing', onSelect: () => {} }] }]} />)
     await click(r.container.querySelector('button')!)
     await waitFor(() => !!document.querySelector('[data-overlay-root]'), 'the menu opened')
