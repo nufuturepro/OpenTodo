@@ -8060,5 +8060,21 @@
   "e.g. Chore manager": "např. Správce domácích prací",
   "AI may change tasks": "AI smí měnit úkoly",
   "Agents may forward tasks": "Agenti smějí předávat úkoly",
-  "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý."
+  "Your server switch “AI may change tasks” is off.": "Tvůj serverový přepínač “AI smí měnit úkoly” je vypnutý.",
+  "Motion": [
+    "web/src/app/settingsIndex.ts",
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Animate menus and dialogs": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
+  "Instant overlays when off": [
+    "web/src/app/settingsIndex.ts"
+  ],
+  "Off makes menus, dialogs and changes instant.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Press and hold a task’s grip to select it.": [
+    "web/src/app/task-list/GripHint.tsx"
+  ]
 }
