@@ -35,6 +35,24 @@ upstream → pixari/OpenTodo           (upstream; redirects to OpenTodoApp/OpenT
   `VERSION=v1.18.0` reads `v1.18.0`.
 - Feature work happens on branches off the current release line; merge back with a PR.
 
+### The v1.18.0 sync
+
+The merge is `99f194ccc`. Three follow-ups were needed, all on the release line:
+
+- `7a39cd001`: upstream's new v1 surface test compares `testdata/v1_surface.json` with the
+  live schema, and the fork's `user_prefs.motion` was missing from the file
+  (`UPDATE_OP_SCHEMA` does not cover it; run
+  `go test ./internal/httpapi -run TestV1SurfaceIsAdditive -update`).
+- `30647e99e`: 1.18.0 added the Czech catalog (`cs.json`), which needs the fork's five
+  strings like every other catalog. Append them after each upstream sync: a new catalog
+  is easy to miss because only changed files conflict.
+- `3cbe542ce`: the fork's copy of `web/src/app/askEntry.test.tsx` still expected the old
+  More group; 1.18.0 (and 1.17) draw the More menu at desktop width, so the test waited
+  for a heading that is not there. Keep upstream's version of that file.
+
+Fork features are not upstream yet: no app-wide motion preference, no grip hint, and
+upstream's own review test still asserts no dot on More.
+
 ## When upstream re-creates its history (the 1.5.0 cutover)
 
 Upstream re-created its repository for 1.5.0: the new `v1.5.0` tag has a different root
