@@ -146,6 +146,7 @@ Phones, Apple, Obsidian and voice.
 | [`away-periods`](openspec/changes/archive/2026-11-20-away-periods/) | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | [#805](https://github.com/OpenTodoApp/OpenTodo/issues/805) |
 | [`workspace-activity`](openspec/changes/archive/2026-11-20-workspace-activity/) | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | [#1443](https://github.com/OpenTodoApp/OpenTodo/issues/1443) |
 | [`workspace-feature-switches`](openspec/changes/archive/2026-11-24-workspace-feature-switches/) | Feature switches per workspace: the owner and admins turn Notes, Calendar, Habits, Time tracking, Focus, Routines, Reviews and Locations on or off for everyone in it; off hides, never deletes | [#1637](https://github.com/OpenTodoApp/OpenTodo/issues/1637) |
+| [`workspace-calendars`](openspec/changes/archive/2026-12-14-workspace-calendars/) | **Shipped.** Share a subscribed calendar with a workspace: its members see the events, only the person who added it sees the address; a token limited to the workspace can read it | part of [#2101](https://github.com/OpenTodoApp/OpenTodo/issues/2101) |
 | [`workspace-fields`](openspec/changes/archive/2026-11-25-workspace-fields/) | Fields a workspace's owner defines once for every project of the workspace | [#2029](https://github.com/OpenTodoApp/OpenTodo/issues/2029) |
 | [`global-fields`](openspec/changes/archive/2026-12-05-global-fields/) | Fields a person defines once for every project of theirs, in every workspace | [#2029](https://github.com/OpenTodoApp/OpenTodo/issues/2029) |
 | [`caldav-push`](openspec/changes/archive/2026-11-21-caldav-push/) | Push to calendar apps: a change on any device wakes a subscribed CalDAV client (WebDAV-Push), off until the owner turns it on | [#1585](https://github.com/OpenTodoApp/OpenTodo/issues/1585) |
@@ -161,6 +162,7 @@ Phones, Apple, Obsidian and voice.
 | [`theme-title-weight`](openspec/changes/archive/2026-11-18-theme-title-weight/) | A theme can set how heavy task titles are (`titleWeight`), with the control in the theme editor | [#1469](https://github.com/OpenTodoApp/OpenTodo/issues/1469) |
 | [`subtask-panel-order`](openspec/changes/archive/2026-11-19-subtask-panel-order/) | Reorder a task's subtasks from the task panel and the task page: drag the handle, Alt+arrows on it, or Move up and Move down | [#1577](https://github.com/OpenTodoApp/OpenTodo/issues/1577) |
 | [`app-links`](openspec/changes/archive/2026-11-20-app-links/) | Opt-in links to other apps (`zotero:`, `mid:`, `onenote:`…) in notes and origins, checked on the viewer's device | [#1287](https://github.com/OpenTodoApp/OpenTodo/issues/1287) |
+| [`attachment-app-links`](openspec/changes/archive/2026-12-13-attachment-app-links/) | A link attachment can be a link to another app, opened for the viewer's own list | [#2616](https://github.com/OpenTodoApp/OpenTodo/issues/2616) |
 | [`obsidian-plugin`](openspec/changes/archive/2026-11-21-obsidian-plugin/) | An Obsidian community plugin, mobile included (built and released; waiting for the directory listing) | [#606](https://github.com/OpenTodoApp/OpenTodo/issues/606) |
 | [`obsidian-vault-sync`](openspec/changes/archive/2026-11-21-obsidian-vault-sync/) | Vault sync from inside Obsidian (built; waiting for the manual runs on devices) | [#607](https://github.com/OpenTodoApp/OpenTodo/issues/607) |
 | [`voice-ramble`](openspec/changes/archive/2026-10-31-voice-ramble/) | Speak a brain dump or drop a photo of notes; review the proposed tasks | [#608](https://github.com/OpenTodoApp/OpenTodo/issues/608) |
@@ -248,6 +250,30 @@ Notes that link to each other, a calm home for them, and a picture of what is co
 | [`note-outline`](openspec/changes/archive/2026-11-13-note-outline/) | An outline of a long note's headings | |
 | [`note-templates`](openspec/changes/archive/2026-11-13-note-templates/) | Start a note from a template, with built-in ones and a routine step | |
 | [`daily-notes`](openspec/changes/archive/2026-11-14-daily-notes/) | One note per day, opened from Today, that routines can add to | |
+| [`notes-writing`](openspec/changes/archive/2026-12-11-notes-writing/) | Markdown markers around the caret, Backspace undoes a shortcut, smart typography, coloured code, plain paste, a reading column | |
+| [`notes-stream`](openspec/changes/archive/2026-12-11-notes-stream/) | The Stream: a composer that reads `#project` and `@label`, notes by day; untitled notes go by their first line | |
+| [`note-tasks`](openspec/changes/archive/2026-12-12-note-tasks/) | Make task keeps the note: origin kind `note`, Tasks from this note, the task count in the Stream | |
+| [`notes-shelve`](openspec/changes/archive/2026-12-12-notes-shelve/) | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | |
+| [`live-task-lines`](openspec/changes/archive/2026-12-12-live-task-lines/) | Task lines: a line that is only a task link shows the circle and ticks the task | |
+| [`notes-resurface`](openspec/changes/archive/2026-12-12-notes-resurface/) | Resurface: a few older notes a day to keep, make a task of or shelve; the review's Notes step | |
+| [`capture-to-note`](openspec/changes/archive/2026-12-12-capture-to-note/) | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | |
+| [`notes-assistant`](openspec/changes/archive/2026-12-12-notes-assistant/) | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | |
+| [`notes-statistics`](openspec/changes/archive/2026-12-12-notes-statistics/) | A year of notes: a heatmap of notes written in Statistics | |
+| [`voice-notes`](openspec/changes/archive/2026-12-12-voice-notes/) | Voice notes: record a note out loud from any screen; the recording plays in place with a waveform and speed | |
+| [`voice-notes-live-text`](openspec/changes/archive/2026-12-12-voice-notes-live-text/) | The words of a voice note written down while recording, in paragraphs, with the first sentence as its title | |
+| [`voice-notes-transcribe`](openspec/changes/archive/2026-12-12-voice-notes-transcribe/) | Transcribe a saved recording with your own OpenAI or Gemini key or the server's speech service | |
+| [`voice-notes-capture`](openspec/changes/archive/2026-12-12-voice-notes-capture/) | Record from the Stream, with `r`, into a note through its `/` menu and from the installed app's icon; an interrupted recording is offered back | |
+| [`voice-notes-tidy`](openspec/changes/archive/2026-12-12-voice-notes-tidy/) | Tidy the words of a voice note with the assistant, reviewed before it changes | |
+| [`notes-presence`](openspec/changes/archive/2026-12-12-notes-presence/) | See who else is in a shared note and where they write | |
+| [`note-passage-comments`](openspec/changes/archive/2026-12-12-note-passage-comments/) | Comment on a passage of a shared note; reply, resolve | |
+| [`note-to-plan`](openspec/changes/archive/2026-12-12-note-to-plan/) | Make a project from a note: headings to sections, list lines to linked tasks | |
+| [`week-in-notes`](openspec/changes/archive/2026-12-12-week-in-notes/) | The assistant sums up the week's notes in the weekly review: summary note, open questions, proposed tasks | |
+| [`clip-to-note`](openspec/changes/archive/2026-12-12-clip-to-note/) | Clip a page or selection as a quoted note with its source; one note per page; extension Clip to note | |
+| [`notes-import`](openspec/changes/archive/2026-12-12-notes-import/) | Import notes from Markdown folders (Obsidian, Bear, Apple Notes exports) and Evernote | |
+| [`note-pages-media`](openspec/changes/archive/2026-12-12-note-pages-media/) | Voice notes play on public note pages | |
+| [`scan-to-note`](openspec/changes/archive/2026-12-12-scan-to-note/) | Scan text: a photo into a note with its text, read on the device or by the assistant | |
+| [`note-pages-comments`](openspec/changes/archive/2026-12-12-note-pages-comments/) | Show a note's open passage comments on its public page, when chosen | |
+| [`notes-on-the-go`](openspec/changes/archive/2026-12-12-notes-on-the-go/) | Voice note on the app icon; New note and New voice note through Siri | |
 | [`note-public-links`](openspec/changes/archive/2026-11-14-note-public-links/) | A read-only public link for one note | |
 | [`note-webhooks`](openspec/changes/archive/2026-11-13-note-webhooks/) | Opt-in note events for webhooks | |
 | [`vault-notes`](openspec/changes/archive/2026-11-14-vault-notes/) | Standalone notes as Markdown files in `ot vault` | |
@@ -326,6 +352,7 @@ Habits get their own place: easy to start, forgiving on a bad day, connected to 
 | [`habits-board`](openspec/changes/archive/2026-11-27-habits-board/) | The Habits screen as a week board with Today, Last 7 days and Streak tiles; a habit's page as a dashboard with a By weekday chart | |
 | [`today-habits-cards`](openspec/changes/archive/2026-12-01-today-habits-cards/) | Today's habits as a row of cards with the Habits screen's ring, the measure and a kept tint, stacked on a phone | [#2396](https://github.com/OpenTodoApp/OpenTodo/issues/2396) |
 | [`habits-space`](openspec/changes/archive/2026-12-08-habits-space/) | Habits as a sidebar space beside Tasks and Notes, with the habits by part of the day and today's ring; the space switch as icons with the shown space's name; Habits out of More | |
+| [`habit-mark-sweep`](openspec/changes/archive/2026-12-13-habit-mark-sweep/) | An amount habit's mark sweeps to its new share instead of jumping | [#2681](https://github.com/OpenTodoApp/OpenTodo/issues/2681) |
 
 They land in this order; each ships on its own. Every number stays derived from the records that already sync, and the server computes the same numbers from the same vectors.
 
@@ -369,7 +396,7 @@ The phone apps stay web-view shells and are made to feel like apps, in the order
 
 ### Native surfaces
 
-One engine, native screens: the web app stays the only engine (sync, encryption, the parser, the rules), and the screens people use every day are drawn natively on Android and iOS phones, tablets and watches. Everything else stays web inside the same app. The plan, its calendar and the rules every step follows are in [`native-surfaces`](openspec/changes/native-surfaces/). Each step ships behind **Native screens (beta)** until it passes its parity and device checks. Changes without a link are written when the phase before them reaches its milestone.
+One engine, native screens: the web app stays the only engine (sync, encryption, the parser, the rules), and the screens people use every day are drawn natively on Android and iOS phones and tablets, and on the Apple Watch. Everything else stays web inside the same app. The plan, its calendar and the rules every step follows are in [`native-surfaces`](openspec/changes/native-surfaces/). Each step ships behind **Native screens (beta)** until it passes its parity and device checks. Changes without a link are written when the phase before them reaches its milestone.
 
 | Change | What | Issues |
 | --- | --- | --- |
@@ -380,12 +407,14 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | [`native-today-android`](openspec/changes/archive/2026-12-08-native-today-android/) | **Shipped.** Today as a native list on Android: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
 | [`native-lists-android`](openspec/changes/archive/2026-12-08-native-lists-android/) | **Shipped.** Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens, beta) | |
 | [`native-lists-polish`](openspec/changes/archive/2026-12-09-native-lists-polish/) | **Shipped.** The native lists on Android gain the Inbox's Process, subtask folding, a project's dot and progress, a section's +, Display options and layouts in the menu, and one tab-label size; the quick-add sheet tints each kind and shows dashed Project and Label chips (Settings → Native screens, beta) | |
-| [`native-quick-add`](openspec/changes/archive/2026-12-08-native-quick-add/) | **Shipped.** The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS with `native-lists-ios` | |
+| [`native-quick-add`](openspec/changes/archive/2026-12-08-native-quick-add/) | **Shipped.** The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens, beta). iOS: `native-quick-add-ios` | |
 | [`tablet-shells`](openspec/changes/tablet-shells/) | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | |
-| `native-tablet-android` | A sidebar, list and detail on Android tablets | |
-| `wear-companion` | A Wear OS app: a tile, a complication, today's list, completing and adding by voice | |
+| [`native-tablet-android`](openspec/changes/native-tablet-android/) | A sidebar, list and detail on Android tablets and open foldables, with the keyboard (Settings → Native screens, beta) | |
 | [`native-chrome-ios`](openspec/changes/native-chrome-ios/) | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens, beta) | |
-| `native-today-ios`, `native-lists-ios`, `native-tablet-ios` | The same native set on iPhone and iPad | |
+| [`native-today-ios`](openspec/changes/native-today-ios/) | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens, beta) | |
+| [`native-lists-ios`](openspec/changes/native-lists-ios/) | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens, beta) | |
+| [`native-quick-add-ios`](openspec/changes/native-quick-add-ios/) | The native quick-add sheet on iPhone, and a section's "+" | |
+| `native-tablet-ios` | The same native set on iPad | |
 | `watch-companion-ios` | An Apple Watch app with complications | |
 | [`focus-live-activity`](openspec/changes/focus-live-activity/) | Focus on the lock screen and the Dynamic Island | |
 | `native-default` | Native screens on by default | |

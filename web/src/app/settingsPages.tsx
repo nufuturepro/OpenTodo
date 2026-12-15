@@ -36,6 +36,7 @@ import { LinkedAccountsPanel, SsoPanel } from './SsoPanel'
 import { ProjectInvitePolicyPanel } from './ProjectInvitePolicyPanel'
 import { MfaPolicyPanel, TwoFactorPanel } from './TwoFactorPanel'
 import { EncryptionPanel } from './EncryptionPanel'
+import { AppLockSection } from './AppLockSettings'
 import { AboutSection } from './AboutSection'
 import { TokensSection } from './TokensSection'
 import { WebhooksPanel } from './WebhooksPanel'
@@ -47,7 +48,7 @@ import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, Langua
 import { PrioritiesSection } from './PrioritiesSettings'
 import { TasksSection } from './TasksSettings'
 import { AppLinksSection } from './AppLinksSettings'
-import { DailyNotesSection } from './DailyNotesSettings'
+import { DailyNotesSection, ResurfaceSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
 import { ClosedListSection } from './ClosedListSettings'
 import { AutoArchiveSection } from './ProjectsSettings'
@@ -92,6 +93,8 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
         </DemoDisabled>
       </Anchor>
       <Anchor id="encryption"><DemoDisabled on={demo}><EncryptionPanel /></DemoDisabled></Anchor>
+      {/* The Android app's lock (android-app-lock): only where the shell offers it, and never demo-disabled (it is the phone's). */}
+      <AppLockSection />
       <Anchor id="sessions">
         <SessionPanel onLogout={onLogout}><AppSessions /><ConnectedApps /></SessionPanel>
         <ActivityPanel />
@@ -104,7 +107,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'general/focus': () => <FocusSection />,
   'general/priorities': () => <PrioritiesSection />,
   'general/tasks': () => <TasksSection />,
-  'general/notes': () => <DailyNotesSection />,
+  'general/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
   'general/maps': () => <MapsUserSection />,
   // Settings → Language and region (settings-calm D2): the language, the formats and the calendar grid on one page.
   'language/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
