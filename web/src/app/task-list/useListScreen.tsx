@@ -43,7 +43,7 @@ import { useClickAway } from './useClickAway'
 import { InlineEditor } from './InlineEditor'
 import { holdSelect } from './RowSwipe'
 import { type QuickAddInput } from '../QuickAdd'
-import { useSelection, type SelectionApi } from '../selection'
+import { useSelection } from '../selection'
 import { completeWithUndo, stepRowWithUndo } from '../undoable'
 import { useBoardMoves } from './useBoardMoves'
 import { LayoutTrigger, ProjectDisplayLead, usePhoneListActions } from './ListChrome'
@@ -67,21 +67,6 @@ import { addManyToList, createUnlessReused } from '../reuseAdd'
 // The Completed view's controls load with the view (completed-view-review: bundle budget).
 const CompletedOptions = lazy(() => import('../completed/CompletedBar').then((m) => ({ default: m.CompletedOptions })))
 const CompletedSearch = lazy(() => import('../completed/CompletedBar').then((m) => ({ default: m.CompletedSearch })))
-
-/**
- * The grip's hold ticked a row and the press then became a drag (bulk-actions on
- * touch, touch-row-grip): give that tick back, and with nothing else ticked leave
- * selection mode as the press found it. Called through the drag state, so it reads
- * the latest render — the one that already carries the hold's tick.
- */
-function undoGripHold(selection: SelectionApi, setSelectMode: (on: boolean) => void): (task: Task) => void {
-  return (task) => {
-    if (!selection.ticked.has(task.id)) return
-    const alone = selection.ticked.size === 1
-    selection.toggle(task.id)
-    if (alone) setSelectMode(false)
-  }
-}
 
 /** Transient UI of the list: pickers, prompts, quick adds and the actions menu. */
 function useListUi(ticked: ReadonlySet<string>, order: readonly string[], items: RowMenuItems, expandedId: string | null) {
@@ -299,7 +284,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const { dayOrder, dayOrderIds } = useDayOrderPage(route, m.display?.groupBy, m.dayParts, selection.ticked, upcomingCal.groups), projectManual = (route.view === 'project' && m.projectEditable) || route.view === 'inbox', ownOrder = useOwnOrder(route, rows, upcomingCal.groups, board, route.view === 'today' && m.display?.groupBy === 'project', m.nested, taskMap, dayOrder), manual = projectManual || !!ownOrder, listReorder = useListReorder(manual, ownOrder, m.listDisplay.onReorder, useListAdd(projectManual && m.treeView && !board, ui, m.toggleCollapsed))
   const sectionOfRow = useMemo(() => sectionOfRows(board, dataColumns, upcomingCal.groups), [board, dataColumns, upcomingCal.groups])
   const [selectDropped, wasDropped] = useDropSelect(selectedId, setSelectedId)
-  const drag = useListDrag({ manual, onReorder: ownOrder ? undefined : m.listDisplay.onReorder, source: { rows, groups: upcomingCal.groups, sectionOfRow, tree: m.tree, board, sectionMap, ticked: selection.ticked, onHold: (task) => { if (!contextIds.has(task.id)) holdSelect(task.id, selection, setSelectMode) }, onHoldUndo: undoGripHold(selection, setSelectMode), openRowMenu: rowMenu.open, reorder: ownOrder?.reorder, groupOf: ownOrder?.groupOf, across: ownOrder?.across, readOnly: isReadOnly, today: ownOrder?.todayDrop, project: projectId }, moveToSection, onDropped: selectDropped, onDragStart: rowMenu.dismiss })
+  const drag = useListDrag({ manual, onReorder: ownOrder ? undefined : m.listDisplay.onReorder, source: { rows, groups: upcomingCal.groups, sectionOfRow, tree: m.tree, board, sectionMap, ticked: selection.ticked, onHold: (task) => { if (!contextIds.has(task.id)) holdSelect(task.id, selection, setSelectMode) }, openRowMenu: rowMenu.open, reorder: ownOrder?.reorder, groupOf: ownOrder?.groupOf, across: ownOrder?.across, readOnly: isReadOnly, today: ownOrder?.todayDrop, project: projectId }, moveToSection, onDropped: selectDropped, onDragStart: rowMenu.dismiss })
   // The view supplies defaults; attributes typed in the quick-add line override them.
   const withDefaults = useCallback(async (inputs: QuickAddInput[]) => {
     const place = route.view === 'place' ? await getPlace(route.id) : undefined

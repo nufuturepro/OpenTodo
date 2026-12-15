@@ -8201,10 +8201,5 @@
   "Copy subtasks to project": "Subtaken naar project kopiëren",
   "Copied {subtasks} to {target}": "{subtasks} gekopieerd naar {target}",
   "Share with": "Delen met",
-  "Nobody": "Niemand",
-  "Motion": "Motion",
-  "Animate menus and dialogs": "Animate menus and dialogs",
-  "Instant overlays when off": "Instant overlays when off",
-  "Off makes menus, dialogs and changes instant.": "Off makes menus, dialogs and changes instant.",
-  "Press and hold a task’s grip to select it.": "Press and hold a task’s grip to select it."
+  "Nobody": "Niemand"
 }

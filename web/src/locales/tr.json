@@ -8201,10 +8201,5 @@
   "Copy subtasks to project": "Alt görevleri projeye kopyala",
   "Copied {subtasks} to {target}": "{subtasks} {target} hedefine kopyalandı",
   "Share with": "Şununla paylaş",
-  "Nobody": "Hiç kimse",
-  "Motion": "Hareket",
-  "Animate menus and dialogs": "Menüleri ve iletişim kutularını canlandır",
-  "Instant overlays when off": "Kapalıyken katmanlar anında açılır",
-  "Off makes menus, dialogs and changes instant.": "Kapalıyken menüler, iletişim kutuları ve değişiklikler anında gerçekleşir.",
-  "Press and hold a task’s grip to select it.": "Görevi seçmek için tutamacını basılı tutun."
+  "Nobody": "Hiç kimse"
 }

@@ -1978,9 +1978,6 @@
   "Animals|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
-  "Animate menus and dialogs": [
-    "web/src/app/AppearanceSection.tsx"
-  ],
   "Another answer is still being written. Wait for it or stop it first.": [
     "web/src/lib/assistant.ts",
     "web/src/lib/i18n/errors.ts"
@@ -9105,9 +9102,6 @@
   "Installed, OpenTodo opens in its own window and works offline on your phone, tablet or computer.": [
     "web/src/app/FirstRun.tsx"
   ],
-  "Instant overlays when off": [
-    "web/src/app/settingsIndex.ts"
-  ],
   "Instruction": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -10891,10 +10885,6 @@
   "Most urgent first": [
     "web/src/app/views/DisplayOptionsBody.tsx",
     "web/src/app/views/useDisplayKeys.ts"
-  ],
-  "Motion": [
-    "web/src/app/settingsIndex.ts",
-    "web/src/lib/settingsCopy.ts"
   ],
   "Move": [
     "web/src/app/TriageView.tsx",
@@ -12945,9 +12935,6 @@
   "Off for your account: end-to-end encryption is on": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
-  "Off makes menus, dialogs and changes instant.": [
-    "web/src/lib/settingsCopy.ts"
-  ],
   "Off until you save an issuer and client id.": [
     "web/src/app/SsoPanel.tsx"
   ],
@@ -14502,9 +14489,6 @@
   ],
   "Press a key": [
     "web/src/app/shortcuts/Spotlight.tsx"
-  ],
-  "Press and hold a task’s grip to select it.": [
-    "web/src/app/task-list/GripHint.tsx"
   ],
   "Press {key}": [
     "web/src/ui/patterns/EmptyState.tsx"

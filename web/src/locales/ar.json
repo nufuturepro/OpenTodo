@@ -8201,10 +8201,5 @@
   "Copy subtasks to project": "نسخ المهام الفرعية إلى مشروع",
   "Copied {subtasks} to {target}": "نُسخت {subtasks} إلى {target}",
   "Share with": "مشاركة مع",
-  "Nobody": "لا أحد",
-  "Motion": "الحركة",
-  "Animate menus and dialogs": "تحريك القوائم والنوافذ",
-  "Instant overlays when off": "فتح النوافذ فورًا عند الإيقاف",
-  "Off makes menus, dialogs and changes instant.": "الإيقاف يجعل القوائم والنوافذ والتغييرات فورية.",
-  "Press and hold a task’s grip to select it.": "اضغط مطوّلًا على مقبض المهمة لتحديدها."
+  "Nobody": "لا أحد"
 }

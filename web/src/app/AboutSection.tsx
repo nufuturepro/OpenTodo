@@ -3,7 +3,7 @@
 // (discord-community), the account on X (x-account-link), Buy Me a Coffee, and the
 // owner's welcome note on demand. Every link is a plain link opening a new tab;
 // the version comes from this server's status while online. What's new (OpenSpec whats-new)
-// loads with this section and carries each release's notes and its link. The App code row says who signed the code this device
+// loads with this section. The App code row says who signed the code this device
 // runs (signed-web-app).
 import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'

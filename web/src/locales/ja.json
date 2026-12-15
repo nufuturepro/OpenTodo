@@ -8201,10 +8201,5 @@
   "Copy subtasks to project": "サブタスクをプロジェクトにコピー",
   "Copied {subtasks} to {target}": "{subtasks}を {target} にコピーしました",
   "Share with": "共有先",
-  "Nobody": "なし",
-  "Motion": "アニメーション",
-  "Animate menus and dialogs": "メニューとダイアログをアニメーション表示",
-  "Instant overlays when off": "オフにするとオーバーレイが即座に開く",
-  "Off makes menus, dialogs and changes instant.": "オフにすると、メニュー、ダイアログ、変更が即座に反映されます。",
-  "Press and hold a task’s grip to select it.": "タスクのグリップを長押しすると選択できます。"
+  "Nobody": "なし"
 }

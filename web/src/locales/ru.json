@@ -8201,10 +8201,5 @@
   "Copy subtasks to project": "Копировать подзадачи в проект",
   "Copied {subtasks} to {target}": "Скопировано в {target}: {subtasks}",
   "Share with": "Доступ для",
-  "Nobody": "Никого",
-  "Motion": "Анимация",
-  "Animate menus and dialogs": "Анимировать меню и диалоги",
-  "Instant overlays when off": "Без анимации наложения появляются мгновенно",
-  "Off makes menus, dialogs and changes instant.": "При выключении меню, диалоги и изменения появляются мгновенно.",
-  "Press and hold a task’s grip to select it.": "Нажмите и удерживайте маркер задачи, чтобы выбрать её."
+  "Nobody": "Никого"
 }

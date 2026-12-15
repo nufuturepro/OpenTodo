@@ -30,7 +30,6 @@ import { QUICK_ADD_DRAFT_KEYS } from './quickadd/draft'
 import { AddSection } from './Sections'
 import { INBOX_HOME } from '../lib/sections'
 import { SubProjectsGroup, subProjectLead } from './SubProjects'
-import { GripHint } from './task-list/GripHint'
 import { CompleteParentPrompt, EmptyState, FilteredEmpty, HiddenNote, ListPageActions, MissingTarget, phoneGroups, placeholderFor, ReadOnlyQuickAdd, RowPickerDialogs } from './task-list/ListChrome'
 import { GroupedList, LogbookMore, useRowRenderer } from './task-list/ListGroups'
 import { STICKY_QUICK_ADD, useStickyQuickAdd } from './task-list/stickyQuickAdd'
@@ -137,7 +136,6 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
 
           {route.view === 'project' && currentProject && <><ProjectNote project={currentProject} /><LinkedRefs kind="project" id={currentProject.id} folded /></>}
           {timeline && <SubProjectsGroup groups={subProjectLead(taskGroups) ?? []} projects={m.projects} toggle={m.toggleCollapsed} />}
-          {!fine && own.length > 0 && <GripHint />}
           {own.length === 0 && !upcomingCal.hasEvents && !taskGroups.find((g) => g.key === 'all')?.folded && !(board || m.liveSections.length > 0) && (m.duration || m.queryFilter?.query || completedNarrowed
             ? <FilteredEmpty onClear={() => { m.chooseDuration(null); m.queryFilter?.setQuery(''); m.setCompletedQuery(''); if (completedNarrowed) setCompletedDisplay({ projects: [] }) }} />
             : <EmptyState view={route.view} waiting={groups.find((g) => g.key === 'blocked')?.count ?? 0} readOnly={m.projectReadOnly}

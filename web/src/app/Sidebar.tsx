@@ -1,5 +1,5 @@
 import { Fragment, Suspense, useMemo, useRef, useState } from 'react'
-import { hueFor, Icon, ReadAs, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, StatusDot, Tooltip, useMediaQuery, useScrollEdges } from '../ui'
+import { hueFor, Icon, ReadAs, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, useMediaQuery, useScrollEdges } from '../ui'
 // ProjectHeader imports through this re-export to preserve the entry chunk split (see the bundle budget).
 export { ProjectMark } from './ProjectMark'
 import { keysOf } from '../lib/shortcuts'
@@ -128,7 +128,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const filtersShown = found ? shownViews.length > 0 : views.length > 0
   const labelsShown = found ? shownLabels.length > 0 : labels.length > 0 || addingLabel
   const isOpen = (id: GroupId) => (found ? true : groupOpen[id])
-  const { item, primary, rest, moreReview } = useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on, all })
+  const { item, primary, rest } = useDestinations({ route, collapsed, drawer, hints, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on, all })
 
   return (
     // One scroller (ux-overhaul, app-shell "Sidebar structure"): the workspace row stays
@@ -180,8 +180,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
           {found?.empty && <p className="px-2 pt-2 text-meta text-faint" role="status">{t('Nothing matches.')}</p>}
         </div>
       )}
-      {!moreAsMenu && <SidebarGroup title={t('More')} collapsible open={moreOpen} onToggle={() => setMoreOpen(!moreOpen)} collapsed={collapsed} tight testId="sidebar-more"
-        badge={moreReview ? <Tooltip label={moreReview} side="right"><StatusDot label={moreReview} data-review-due-more /></Tooltip> : undefined}>
+      {!moreAsMenu && <SidebarGroup title={t('More')} collapsible open={moreOpen} onToggle={() => setMoreOpen(!moreOpen)} collapsed={collapsed} tight testId="sidebar-more">
         {rest.map((m) => <Fragment key={m.id}>{m.node}</Fragment>)}
         {/* The first-day checklist (moments-and-onboarding D5): after the destinations, until done or hidden. */}
         <StartGuideMoreItem collapsed={collapsed} />

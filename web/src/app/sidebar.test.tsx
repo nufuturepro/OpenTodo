@@ -105,20 +105,6 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await r.unmount()
   })
 
-  it('the closed More heading carries the review-due dot with its words (quiet-sidebar, the fork keeps it)', async () => {
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => !!r.container.querySelector('[data-testid="sidebar-more"] button[aria-expanded]'), 'the More group')
-    const toggle = moreToggle(r.container)
-    expect(toggle.getAttribute('aria-expanded')).toBe('false')
-    await waitFor(() => !!toggle.querySelector('[data-review-due-more]'), 'the review marker on the closed heading')
-    expect(toggle.querySelector('[data-review-due-more] [data-dot]')).not.toBeNull()
-    expect(spokenText(toggle)).toBe('More, Review due · no weekly review yet')
-    // The Review entry keeps its own marker once More is open.
-    await click(toggle)
-    await waitFor(() => !!moreOf(r.container).querySelector('[data-destination="review"] [data-review-due]'))
-    await r.unmount()
-  })
-
   // fewer-destinations D7: six primary destinations in every mode, within the interface budget.
   it('shows Inbox, Today, Upcoming, Anytime, Calendar and Views, then a closed More group; Updates only once a project is shared', async () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)

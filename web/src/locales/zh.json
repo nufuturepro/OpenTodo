@@ -8201,10 +8201,5 @@
   "Copy subtasks to project": "将子任务复制到项目",
   "Copied {subtasks} to {target}": "已将 {subtasks} 复制到 {target}",
   "Share with": "共享给",
-  "Nobody": "无人",
-  "Motion": "动态效果",
-  "Animate menus and dialogs": "为菜单和对话框添加动画",
-  "Instant overlays when off": "关闭时浮层立即出现",
-  "Off makes menus, dialogs and changes instant.": "关闭后，菜单、对话框和更改都会立即出现，没有动画。",
-  "Press and hold a task’s grip to select it.": "按住任务的握柄即可选中它。"
+  "Nobody": "无人"
 }

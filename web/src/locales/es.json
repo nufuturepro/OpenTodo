@@ -8201,10 +8201,5 @@
   "Copy subtasks to project": "Copiar subtareas a un proyecto",
   "Copied {subtasks} to {target}": "{subtasks} copiadas a {target}",
   "Share with": "Compartir con",
-  "Nobody": "Nadie",
-  "Motion": "Animaciones",
-  "Animate menus and dialogs": "Animar menús y diálogos",
-  "Instant overlays when off": "Sin animación, todo al instante",
-  "Off makes menus, dialogs and changes instant.": "Apagado hace que menús, diálogos y cambios sean instantáneos.",
-  "Press and hold a task’s grip to select it.": "Mantén pulsado el tirador de una tarea para seleccionarla."
+  "Nobody": "Nadie"
 }

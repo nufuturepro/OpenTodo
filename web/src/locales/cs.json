@@ -8201,21 +8201,5 @@
   "Copy subtasks to project": "Kopírovat podúkoly do projektu",
   "Copied {subtasks} to {target}": "{subtasks} zkopírováno do {target}",
   "Share with": "Sdílet s",
-  "Nobody": "Nikým",
-  "Motion": [
-    "web/src/app/settingsIndex.ts",
-    "web/src/lib/settingsCopy.ts"
-  ],
-  "Animate menus and dialogs": [
-    "web/src/app/AppearanceSection.tsx"
-  ],
-  "Instant overlays when off": [
-    "web/src/app/settingsIndex.ts"
-  ],
-  "Off makes menus, dialogs and changes instant.": [
-    "web/src/lib/settingsCopy.ts"
-  ],
-  "Press and hold a task’s grip to select it.": [
-    "web/src/app/task-list/GripHint.tsx"
-  ]
+  "Nobody": "Nikým"
 }

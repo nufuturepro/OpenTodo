@@ -62,10 +62,8 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const unreadBadge = unreadTotal > 0 ? <UnreadBadge n={unreadTotal} label={t('unread updates')} /> : undefined
   // The weekly review (stats-and-review): when the last one was, and a marker once it is due.
   const method = readMethodMode(prefsRow), calendarMode = readCalendarMode()
-  // The dot sits on the Review entry, the unread badge on Updates; the inline More
-  // heading also carries the dot while closed (quiet-sidebar, the fork's own: see it
-  // without opening More).
-  const { due: reviewDue, text: reviewText, marker: reviewDot } = reviewMarker(review, method, today)
+  // More carries no marker (sidebar-v2 D7): the dot sits on the Review entry, the unread badge on Updates.
+  const { text: reviewText, marker: reviewDot } = reviewMarker(review, method, today)
   // Each More destination once, as data: an item in the inline group, or a menu item
   // (with its badge as the item's description) in the desktop menu.
   const moreEntries = moreEntriesOf({ shared, reviewDot, reviewText, unreadBadge, unreadTotal, ask: !!assistant?.available, on })
@@ -75,9 +73,7 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
   const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
     ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view, route: m.route, label: m.label, icon: m.icon }))], prefsRow?.sidebar_order ?? '', drawer)
-  // The closed More heading's marker text (the fork's quiet-sidebar dot), or null.
-  const moreReview = reviewDue ? reviewText : null
-  return { item, primary, rest, moreReview }
+  return { item, primary, rest }
 }
 
 /** Unread activity count (activity-feed): others' changes since the project's activity was last seen. */

@@ -110,7 +110,6 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       rows: 'appearance-rows',
       titles: 'appearance-titles',
       deadlineDates: 'appearance-deadline-dates',
-      motion: 'appearance-motion',
     },
   },
   sidebar: {

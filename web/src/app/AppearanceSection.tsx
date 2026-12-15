@@ -67,8 +67,6 @@ export interface AppearanceViewProps {
   /** The custom accent (accent-colour D5): its derived values for the tile, and writing a picked colour. */
   custom?: { values: CustomAccentValues | null; onPick: (hex: string) => void }
   onDensity?: (d: Density) => void
-  /** Motion preference (task-menu-refinement): on or off; off applies the root no-motion presentation. */
-  onMotion?: (m: 'on' | 'off') => void
   /** The account's task row layout (row-layouts D4): every list without its own choice. */
   rows?: { value: RowLayout; onChange: (r: RowLayout) => void }
   priorityCircles?: { value: PriorityCircleStyle; onChange: (style: PriorityCircleStyle) => void }
@@ -121,7 +119,7 @@ function Segmented<T extends string>({ label, items, labels, value, onChange, te
   )
 }
 
-export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes, onMotion }: AppearanceViewProps) {
+export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
   const customRef = useRef<HTMLButtonElement | null>(null)
@@ -205,11 +203,6 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
       {haptics && (
         <SettingRow id="appearance-haptics" {...rowCopy('appearance', 'haptics')} htmlFor="appearance-haptics-switch"
           control={<Switch id="appearance-haptics-switch" checked={haptics.on} onChange={haptics.onChange} label={t('Haptic feedback')} hideLabel />} />
-      )}
-      {onMotion && (
-        <SettingRow id="appearance-motion" {...rowCopy('appearance', 'motion')} htmlFor="appearance-motion-switch"
-          control={<Switch id="appearance-motion-switch" checked={(value.motion ?? 'on') !== 'off'}
-            onChange={(on) => onMotion(on ? 'on' : 'off')} label={t('Animate menus and dialogs')} hideLabel />} />
       )}
       {completionSound && (
         <SettingRow id="appearance-completion-sound" {...rowCopy('appearance', 'completionSound')} htmlFor="appearance-completion-sound-switch"
@@ -358,7 +351,6 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
   return <AppearanceView value={value} onMode={(m) => act(setAppearance('theme_mode', m))} onAccent={(a) => act(setAppearance('theme_accent', a))}
     custom={{ values, onPick: (hex) => act(setCustomAccent(hex)) }} themes={themes}
     onDensity={(d) => act(setAppearance('density', d))}
-    onMotion={(m) => act(setAppearance('motion', m === 'off' ? 'none' : ''))}
     rows={{ value: accountRowLayout(row), onChange: (r) => act(setAccountRowLayout(r)) }}
     priorityCircles={{ value: readPriorityCircleStyle(row), onChange: (style) => act(setPriorityCircleStyle(style)) }}
     titles={{ on: fullTitlesOn(row), onChange: (on) => act(setFullTitles(on)) }}
