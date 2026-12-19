@@ -27,6 +27,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { startFakeLLM } from './fake-llm.mjs'
 import { chooseProjectLayout, setListColumns } from './lib/harness.mjs'
+import { allFeaturesOn } from './lib/features.mjs'
 
 const OUT = 'docs/images'
 let eisenhowerPath = null
@@ -199,6 +200,8 @@ async function plainSetup() {
   const { link } = await api('POST', '/api/v1/invitations', { email: 'bob@example.com' })
   const bc = await browser.newContext()
   await api('POST', '/api/v1/auth/register', { email: 'bob@example.com', name: 'Bob Okafor', password: PASSWORD, invitation: link.split('/invite/')[1] }, bc)
+  await allFeaturesOn(api)
+  await allFeaturesOn((m, path, b) => api(m, path, b, bc))
   await api('POST', '/api/v1/invitations', { email: 'chen@example.com' })
   const home = await api('POST', '/api/v1/projects', { name: 'Home renovation', color: '#f59e0b' })
   await api('POST', `/api/v1/projects/${home.id}/members`, { email: 'bob@example.com', role: 'editor' })
@@ -318,6 +321,54 @@ async function groceries(ctx, remove = false) {
   return g.id
 }
 
+// ------------------------------------------------------------------ service desk
+// A desk with one form that has a look of its own (desk-form-look), made for the
+// request-form shot and deleted after its second theme, with the owner switch back off,
+// so the other plain scenes have no desk. The logo is drawn in the browser.
+let deskForm = null
+let deskShots = 0
+async function deskScene(ctx, p, remove = false) {
+  const api = async (method, path, body, raw) => {
+    const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': raw ? 'image/png' : 'application/json' }, data: raw ?? (body === undefined ? undefined : JSON.stringify(body)) })
+    if (!r.ok()) throw new Error(`${method} ${path} → ${r.status()} ${await r.text()}`)
+    const t = await r.text(); return t ? JSON.parse(t) : null
+  }
+  if (remove) {
+    if (deskForm) await api('DELETE', `/api/v1/projects/${deskForm.project}`)
+    await api('PUT', '/api/v1/settings/desks', { enabled: false })
+    deskForm = null; return null
+  }
+  if (deskForm) return deskForm
+  await api('PUT', '/api/v1/settings/desks', { enabled: true })
+  const project = await api('POST', '/api/v1/projects', { name: 'Printer support', color: '#c2410c' })
+  await api('PATCH', `/api/v1/projects/${project.id}`, { desk: true })
+  const id = `form-${Date.now()}`
+  const ts = Date.now()
+  const op = (field, value, i) => ({ id: `${id}-${i}`, entity: 'form', entityId: id, field, value, ts: ts + i, device: 'docs-desk' })
+  const fields = [
+    { key: 'subject', target: 'title', label: 'Subject', required: true },
+    { key: 'details', target: 'description', label: 'Details', help: 'What happened, and since when' },
+  ]
+  const accent = { input: '#c2410c', light: '#c2410c', dark: '#f2a272', on: '#ffffff' }
+  const values = [['project_id', project.id], ['name', 'Printer support'], ['fields', fields], ['created_at', ts], ['brand', 'Studio Verdi'],
+    ['intro', 'Write to us here for faults and requests. We answer within one working day, Monday to Friday.'], ['accent', accent]]
+  await api('POST', '/api/v1/sync', { device: 'docs-desk', cursor: 0, ops: values.map(([f, v], i) => op(f, v, i)) })
+  // The logo: a monogram drawn on a canvas, sent as a PNG.
+  const png = await p.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256
+    const g = c.getContext('2d'); g.fillStyle = '#c2410c'; g.beginPath(); g.roundRect(0, 0, 256, 256, 64); g.fill()
+    g.fillStyle = '#ffffff'; g.font = 'bold 110px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SV', 128, 136)
+    const b = await new Promise((done) => c.toBlob(done, 'image/png'))
+    return [...new Uint8Array(await b.arrayBuffer())]
+  })
+  await api('PUT', `/api/v1/forms/${id}/logo`, undefined, Buffer.from(png))
+  // Publishing a link needs a recent sign-in (step-up); a long run's session is older.
+  await api('POST', '/api/v1/auth/reauth', { password: PASSWORD })
+  const link = await api('POST', `/api/v1/forms/${id}/link`, {})
+  deskForm = { project: project.id, link: link.link }
+  return deskForm
+}
+
 // ------------------------------------------------------------------ assistant instance
 // The in-app assistant (in-app-assistant) on its own instance, so the other
 // screenshots keep their header: the "compatible endpoint" is the scripted fake
@@ -335,6 +386,7 @@ async function assistantSetup() {
     const t = await r.text(); return t ? JSON.parse(t) : null
   }
   await api('POST', '/api/v1/auth/register', { email: 'ada@example.com', name: 'Ada Lovelace', password: PASSWORD })
+  await allFeaturesOn(api)
   const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
   const home = await api('POST', '/api/v1/projects', { name: 'Home renovation', color: '#f59e0b' })
   await api('POST', '/api/v1/tasks', { title: 'Water the plants', due: { date: day(-2) } })
@@ -536,7 +588,9 @@ const shots = [
       await fetch(`/api/v1/notes/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) })
       return id
     })
-    await go(p, plainBase, `/notes/${p.voiceNote}`, () => p.locator('[data-voice-wave]').first().waitFor())
+    // A fresh page sends /notes/<id> back to the list until the note has synced: open it from the list.
+    await go(p, plainBase, '/notes', () => p.getByText('Ask the tiler about grout').first().waitFor())
+    await p.getByText('Ask the tiler about grout').first().click(); await p.locator('[data-voice-wave]').first().waitFor()
     await p.mouse.move(10, 700); await settle(p, 800)
   }, async after(p) {
     await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.voiceNote).catch(() => {})
@@ -1133,7 +1187,7 @@ const shots = [
     if (!(await part.count())) {
       // The first theme sets it; the second finds it set (one sandbox for both).
       // An unset location is an item of the facts' Add menu (task-facts-set-only).
-      await detail(p).getByRole('button', { name: 'Add a property' }).click(); await p.getByRole('menuitem', { name: 'Location' }).click(); await d.waitFor()
+      await detail(p).getByRole('button', { name: /^(Add a property|Add details)$/ }).click(); await p.getByRole('menuitem', { name: 'Location' }).click(); await d.waitFor()
       await d.getByRole('combobox').fill('45.4642, 9.19'); await d.getByRole('option').first().waitFor(); await p.keyboard.press('Enter'); await settle(p, 400)
     }
     await part.click(); await d.waitFor(); await settle(p, 400)
@@ -1204,6 +1258,11 @@ const shots = [
     await p.goto(plain.pageLink); await p.getByRole('heading', { level: 1, name: 'Paint the fence' }).waitFor(); await settle(p, 800)
   } },
   // A note page as a guest sees it (note-public-links): the same document at /n/<secret>.
+  // A request form with a look of its own, as a client sees it (desk-form-look): /f/<token>.
+  { name: 'request-form', server: P, async run(p, { ctx }) {
+    const { link } = await deskScene(ctx, p)
+    await p.goto(link); await p.getByRole('heading', { level: 1, name: 'Printer support' }).waitFor(); await p.locator('[data-form-logo]').waitFor(); await settle(p, 800)
+  }, async after(p, { ctx }) { if (++deskShots % 2 === 0) await deskScene(ctx, p, true) } },
   { name: 'note-page', server: P, async run(p) {
     await p.goto(plain.notePageLink); await p.getByRole('heading', { level: 1, name: 'Babysitter how-to' }).waitFor(); await settle(p, 800)
   } },
@@ -1221,13 +1280,13 @@ const shots = [
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
     return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 240 }
   } },
-  // Settings → Features (settings-features-section): the Planning group, each row with its icon, line, Learn more and switch.
+  // Settings → Features (features-one-list): the Planning group, each row with its icon, line, Learn more and switch.
   { name: 'settings-features', server: P, async run(p) {
     await go(p, plainBase, '/settings/features', () => p.getByRole('heading', { name: 'Features', level: 1 }).waitFor())
     const h = p.getByRole('heading', { level: 2, name: 'Planning' }); await h.waitFor()
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
-    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 400 }
+    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 520 }
   } },
   // The AI overview (ai-settings-clarity): the three ways to use AI, each with its line and state, then routines and memory.
   { name: 'settings-ai', server: P, async run(p) {
@@ -1362,6 +1421,23 @@ const shots = [
     await go(p, plainBase, '/settings/workspaces', () => p.getByRole('heading', { name: 'Workspaces', level: 1 }).waitFor())
     await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^Features/ }).click()
     await p.locator('[data-feature-switch="locations"]').waitFor(); await settle(p, 600)
+  } },
+  // What else it can do (start-guide-discovery D6): a new account's core, the sidebar's "more features" row and its sheet.
+  { name: 'what-else', server: P, async run(p) {
+    const head = { Origin: plainBase, 'Content-Type': 'application/json' }
+    const { workspaces } = await (await p.request.fetch(plainBase + '/api/v1/workspaces', { headers: head })).json()
+    const own = workspaces.find((w) => w.default)
+    const core = { notes: false, habits: false, 'time-tracking': false, focus: false, routines: false, reviews: false, locations: false }
+    await p.request.fetch(plainBase + `/api/v1/workspaces/${own.id}`, { method: 'PATCH', headers: head, data: JSON.stringify({ features: core }) })
+    await go(p, plainBase, '/inbox', () => p.locator('[data-more-features-open]').waitFor())
+    await p.locator('[data-more-features-open]').click()
+    await p.locator('[data-testid="more-features"] [data-feature-line]').first().waitFor(); await settle(p, 600)
+  }, async after(p) {
+    const head = { Origin: plainBase, 'Content-Type': 'application/json' }
+    const { workspaces } = await (await p.request.fetch(plainBase + '/api/v1/workspaces', { headers: head })).json()
+    const own = workspaces.find((w) => w.default)
+    const all = { notes: true, habits: true, 'time-tracking': true, focus: true, routines: true, reviews: true, locations: true }
+    await p.request.fetch(plainBase + `/api/v1/workspaces/${own.id}`, { method: 'PATCH', headers: head, data: JSON.stringify({ features: all }) })
   } },
   // All workspaces (all-workspaces): Today with Personal's and Family's tasks, each chip with its workspace.
   { name: 'all-workspaces', server: P, async run(p) {
