@@ -74,7 +74,7 @@ On a phone Today's header SHALL show the menu button and one menu, with the list
 - **THEN** its row says "Yesterday 09:30" in the danger tone
 
 ### Requirement: A quieter Today and Upcoming on a phone
-On a phone Today SHALL show the Up next card only while it lists two open tasks or more. When Today's briefing says the day is done or clear, Today SHALL NOT also show its empty state. Upcoming's briefing SHALL show its lead and what stands out. It SHALL NOT add that every day still has room, nor what tomorrow starts with, which the week strip and the first day's group show.
+On a phone Today SHALL show the Up next card only while it lists two open tasks or more. When Today's briefing says the day is done or clear, Today SHALL NOT also show its empty state. While habits are still to keep, Today SHALL NOT say nothing is due today. Upcoming's briefing SHALL show its lead and what stands out. It SHALL NOT add that every day still has room, nor what tomorrow starts with, which the week strip and the first day's group show.
 
 #### Scenario: One task left today
 - **WHEN** Today lists one open task and Today opens on a phone
@@ -83,6 +83,10 @@ On a phone Today SHALL show the Up next card only while it lists two open tasks 
 #### Scenario: The day is done
 - **WHEN** the last task of today is completed on a phone
 - **THEN** the briefing says the day is done and what tomorrow starts with, and no "Nothing due today" shows under it
+
+#### Scenario: Only habits are due
+- **WHEN** Today lists no open task and two habits are still to keep
+- **THEN** the Habits card shows and no "Nothing due today" shows
 
 #### Scenario: Upcoming with nothing standing out
 - **WHEN** 20 tasks fall in the next seven days, no day is full, and Upcoming opens on a phone
@@ -108,7 +112,7 @@ On a phone the date sheet and the quick add's date chips SHALL leave out a quick
 - **THEN** the device ticks once, and once more only if the finger goes back under that distance and past it again
 
 ### Requirement: What a task could have, in one Add row
-On a phone the task page SHALL show as rows the facts the task has, and always Do, Reminder and Project while the person may change the task, each in a quiet tone with its action ("Set a date", "Add a reminder", "Choose a project") while unset, in the desktop column's order and words (see `web-app` "Task facts: what is set, and Add"); the parent task is its row, and the menu's Open parent task opens it, with no line under the title. While the person may change the task, the last card SHALL end with one Add details row, 48 px tall like the facts, that opens a sheet offering every other fact the task has no value for, grouped as on the desktop task page (see `web-app` "Task facts: what is set, and Add"), then the attach choices (files, a link); there SHALL be no chips and no paperclip under the note. Picking a fact SHALL show its row with its sheet open, and the row SHALL leave again when the sheet closes without a value. A fact that gets a value SHALL stay a row. Tapping a fact SHALL open its sheet, and a fact that can be unset, Priority included, SHALL have Clear there, which clears it through an op like any edit; the row then leaves and Add details offers it again. A reader SHALL see no Add details row and only the facts the task has.
+On a phone the task page SHALL show as rows the facts the task has, and always Do, Reminder and Project while the person may change the task, each in a quiet tone with its action ("Set a date", "Add a reminder", "Choose a project") while unset, in the desktop column's order and words (see `web-app` "Task facts: what is set, and Add"); the parent task is its row, and the menu's Open parent task opens it, with no line under the title. While the person may change the task, the last card SHALL end with one Add details row, 48 px tall like the facts, that opens a sheet offering every other fact the task has no value for, grouped as on the desktop task page (see `web-app` "Task facts: what is set, and Add"), then the attach choices (files, a link); there SHALL be no chips and no paperclip under the note. Picking a fact SHALL show its row with its sheet open, and the row SHALL leave again when the sheet closes without a value. A fact that gets a value SHALL stay a row. Tapping a fact SHALL open its sheet, and a fact that can be unset, Priority included, SHALL have Clear there, which clears it through an op like any edit; the row then leaves and Add details offers it again. With a stored task fields layout (see `appearance-preferences` "Task fields preference"), its Always fields SHALL replace Do, Reminder and Project as the facts always shown, the rows SHALL be one card in the person's order, and a Hidden field SHALL NOT be offered in Add details while a value it has still shows. The sheet SHALL end with **Customise fields…**, which opens Settings → Appearance → Layout at Fields. A reader SHALL see no Add details row and only the facts the task has.
 
 #### Scenario: A task with only a date
 - **WHEN** the person opens a repeating task that has only a date and a project on a 390 px phone
@@ -129,6 +133,10 @@ On a phone the task page SHALL show as rows the facts the task has, and always D
 #### Scenario: Attach
 - **WHEN** the person taps Add details on a task they may change
 - **THEN** the sheet ends with Choose files… and Add a link…
+
+#### Scenario: Layout on a phone
+- **WHEN** the person's layout has Start, Do, Deadline and Labels Always, in that order, every other field If set, and they open a task due today in Casa on a 390 px phone
+- **THEN** one card reads Start (Set a start), Do (Today), Deadline (Set a deadline), Labels (Add labels), then Project (Casa), and ends with Add details
 
 ### Requirement: The task page's bar, Back and the menu
 On a phone the task page's bar SHALL hold Back, named by the list the task was opened from, and the task's menu, and no other control unless the person keeps the arrows there. When the task was opened from a list, the menu SHALL start with Next task, carrying the task's place in the list ("4 of 10"), and Previous task, each disabled at the list's end, followed by **Arrows in the bar**, a check item that is off by default; `j` and `k` SHALL step as before. While Arrows in the bar is on, the bar SHALL hold Previous task and Next task between Back and the menu, each one tap and disabled at the list's end, and the menu SHALL leave out its Next task and Previous task and carry the place in the list on Arrows in the bar. The choice SHALL be stored on the device only, never synced, and SHALL work offline. The menu SHALL NOT offer Attach or Add a link, which the Add row holds.
@@ -184,7 +192,7 @@ On a phone the app SHALL show Today, Upcoming, Inbox and Projects as four icon t
 - **THEN** no bell shows in its bar, and the menu shows the bell
 
 ### Requirement: The Projects tab as cards
-On a phone the Projects tab SHALL show each project as a card with its colour, its name, how many of its tasks are done out of all ("2 of 7"), a progress bar in segments and its next open task. The card of a project whose flow is Area (OpenSpec `project-flow` "Areas") SHALL instead show how many of its tasks are open ("8 open tasks"), counted as the sidebar counts them with its sub-projects included, and no progress bar; with no open task it SHALL show no count. Notes, Habits and Calendar SHALL show as tiles after the projects, each only while its feature is on, followed by New project. The counts SHALL be the device's own, so they hold offline and converge as the tasks sync.
+On a phone the Projects tab SHALL show each project as a card with its colour, its name, how many of its tasks are done out of all ("2 of 7"), a progress bar in segments and its next open task. The card of a project whose flow is Area (OpenSpec `project-flow` "Areas") or of a reusable list (OpenSpec `reusable-lists` "Reusable list mode"), which is restocked rather than finished, SHALL instead show how many of its tasks are open ("8 open tasks"), counted as the sidebar counts them with its sub-projects included, and no progress bar; with no open task it SHALL show no count. Notes, Habits and Calendar SHALL show as tiles before the projects, each only while its feature is on, so they keep the same place whatever the number of projects; New project SHALL follow the projects. The counts SHALL be the device's own, so they hold offline and converge as the tasks sync.
 
 #### Scenario: A feature off
 - **WHEN** the person turns Notes off in Settings → Features and opens Projects
@@ -193,6 +201,14 @@ On a phone the Projects tab SHALL show each project as a card with its colour, i
 #### Scenario: An area
 - **WHEN** "Home" is an area with 92 completed tasks and 8 open ones, two of them in its sub-project "Garden"
 - **THEN** its card reads "8 open tasks" with no progress bar, and the sidebar counts 8 for "Home" folded
+
+#### Scenario: A reusable list
+- **WHEN** "Groceries" is a reusable list with 30 completed tasks and 1 open one
+- **THEN** its card reads "1 open task" with no progress bar
+
+#### Scenario: Tiles in one place
+- **WHEN** the person has two projects on one account and twelve on another and opens Projects on a phone
+- **THEN** the Notes, Habits and Calendar tiles are the first row on both, above the first project card
 
 ### Requirement: Habits as one row on Today
 On a phone Today SHALL show the habits as one row, "Habits" with how many are done today ("0 of 3"), that opens the Habits page, where each habit shows its full name and its reminder.
@@ -215,3 +231,10 @@ On a touch screen from 768 px to below 1280 px wide and at least 640 px tall the
 #### Scenario: A laptop keeps its sidebar
 - **WHEN** the window is 1180 px wide with a mouse
 - **THEN** the sidebar column shows and there is no rail
+
+### Requirement: The add button on Habits
+On a phone the Habits page SHALL keep the round add button beside the tab bar, and it SHALL open the New habit form, as the button starts a note on Notes; the page's header SHALL then have no add of its own. A habit's own page SHALL show no add button. Presentation only: the form writes the habit through the usual local operations, offline as well.
+
+#### Scenario: Add from Habits
+- **WHEN** the person opens Habits on a phone and taps the round add button
+- **THEN** the New habit form opens, and the page header shows no **+**

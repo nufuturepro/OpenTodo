@@ -10,7 +10,8 @@ import { canRecord } from '../lib/voice/support'
 import { recordingFile } from '../lib/voice/recorder'
 import { openVoiceNote } from './notes/voiceNote'
 import { recordNoteSelection } from '../lib/noteSelection'
-import { type RefObject, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { closeHistory, undoDepth } from 'prosemirror-history'
 import { TextSelection, type Command } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
@@ -28,10 +29,16 @@ import { pushPendingNotes } from '../lib/sync'
 import { useMe } from '../lib/timeEntries'
 import type { Suggest } from '../lib/editorSuggest'
 import { suggestKey } from '../lib/editorSuggest'
-import { linkCandidates, type LinkCandidate } from '../lib/linkPicker'
+import { linkCandidates, MAX_LINK_ROWS, type LinkCandidate } from '../lib/linkPicker'
+import { dayOfQuery } from '../lib/dayLinks'
+import { dailyTitle, ensureDailyNote } from '../lib/dailyNotes'
+import { dailyNoteId } from '../lib/dailyNoteId'
+import { loadQuickAddSettings, resolveLanguages } from '../lib/nlp'
 import { habitRowsOf, habitStats } from '../lib/habits'
 import { useHabitsEnabled } from '../lib/habitPrefs'
-import { useMembershipMap, useProjects } from '../lib/localData'
+import { useMembershipMap, usePersonRows, useProjects, useUserPrefsRow } from '../lib/localData'
+import { usePeopleEnabled } from '../lib/peoplePrefs'
+import { namedPeople } from '../lib/persons'
 import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
 import { hrefOf, refOf } from '../lib/noteLinks'
 import { linkTaps } from '../lib/linkTap'
@@ -41,10 +48,11 @@ import { APP_HREF, isAppLink, openAppLink } from '../lib/appLinks'
 import { planNote } from '../lib/noteOps'
 import { useNoteRows } from '../lib/noteRows'
 import type { Clock, Task } from '../lib/types'
-import { logicalToday } from '../lib/dates'
+import { logicalToday, parseClock } from '../lib/dates'
 import { EditorToolbar, openCellMenu, useEditorChrome } from './EditorChrome'
 import { useNotesRowTop } from './notesRowTop'
 import { FormattingToggle, useFormattingToggle } from './FormattingToggle'
+import { InsertButton } from './editor/InsertBar'
 import type { CommandEnv, LinkPickerEnv } from './editorCommands'
 import { codeViews } from './editorCode'
 import { imageViews } from './editorImage'
@@ -57,9 +65,9 @@ import { filesFrom } from '../lib/pastedFiles'
 import type { OutlinePlace } from './editor/NoteOutline'
 import { headingStops, useNoteOutline } from './editor/useNoteOutline'
 import { useSourceMode } from './editor/useSourceMode'
-import { ErrorText, IconButton, useCopy, useMediaQuery } from '../ui'
+import { DESKTOP_HEADER_QUERY, ErrorText, IconButton, useCopy, useMediaQuery } from '../ui'
 import type { ReactNode } from 'react'
-import { t } from '../lib/i18n'
+import { preferredLanguages, t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
 import { messageOf } from '../lib/errorText'
 
@@ -147,9 +155,31 @@ function makeTasksCommand(o: { enabled: boolean; habits?: boolean; home: () => N
 
 /** A link node in place of the typed `[[text`, then a space (note-links D3). */
 function insertLink(view: EditorView, s: Suggest, kind: LinkCandidate['kind'], id: string, title: string) {
+  if (s.embed && kind === 'note') return insertEmbed(view, s, id, title)
   const node = schema.nodes.ref.create({ href: hrefOf(kind, id), label: title })
   // The space after the link: punctuation typed next takes its place (linkSpacePlugin).
   return view.state.tr.replaceWith(s.from, s.to, [node, schema.text(' ')]).setMeta(linkSpaceKey, s.from + node.nodeSize).scrollIntoView()
+}
+
+/**
+ * A note shown in place of the typed `![[text` (note-embeds D4): on a line of its own,
+ * the rest of the line moving below it, the caret on the line after it.
+ */
+function insertEmbed(view: EditorView, s: Suggest, id: string, title: string) {
+  const embed = schema.nodes.paragraph.create(null, schema.nodes.ref.create({ href: hrefOf('note', id), label: title, embed: '' }))
+  const tr = view.state.tr.delete(s.from, s.to)
+  const $at = tr.doc.resolve(s.from)
+  const line = $at.parent
+  if (line.type === schema.nodes.paragraph && line.childCount === 0) {
+    // An empty line becomes the embed, with an empty line after it to go on writing.
+    tr.replaceWith($at.before(), $at.after(), [embed, schema.nodes.paragraph.create()])
+    return tr.setSelection(TextSelection.create(tr.doc, $at.before() + embed.nodeSize + 1)).scrollIntoView()
+  }
+  // Otherwise the line splits at the caret and the embed goes between its two halves.
+  tr.split(s.from)
+  const between = s.from + 1
+  tr.insert(between, embed)
+  return tr.setSelection(TextSelection.create(tr.doc, between + embed.nodeSize + 1)).scrollIntoView()
 }
 
 /** Make habits next to Make tasks in a project or standalone note, only while Habits is on (habit-notes D5). */
@@ -177,19 +207,52 @@ function withHabits(rows: LinkCandidate[], tasks: readonly Task[], on: boolean):
  * in a note of a shared project; New note creates the note and the link in one
  * batch (`save`), which one Undo of the editor reverts.
  */
+/**
+ * The day a `[[` query names, as a candidate for that day's note (note-journal D3), first in the list;
+ * only while Daily notes is on. The note is written when the link is made, if it does not exist yet.
+ */
+function dayCandidate(query: string, me: string | null, on: boolean): LinkCandidate | null {
+  if (!on || !me) return null
+  const settings = loadQuickAddSettings()
+  const day = dayOfQuery(query, { ...parseClock(), languages: resolveLanguages(settings, preferredLanguages()) }, { today: t('Today'), tomorrow: t('Tomorrow'), yesterday: t('Yesterday') })
+  return day ? { kind: 'note', id: dailyNoteId(me, day), title: dailyTitle(day), secondary: t('Daily note'), done: false, day } : null
+}
+
 function useLinkPicker(o: { self: string; projectId: string | null; enabled: boolean; save: (change: Change, id: string, depth: number) => Promise<void> }): LinkPickerEnv | undefined {
   const tasks = useLiveTasks() ?? NO_TASKS
   const projects = useProjects()
   const notes = useNoteRows()
+  const peopleOn = usePeopleEnabled()
+  const saved = usePersonRows(peopleOn && o.enabled)
+  const people = useMemo(() => namedPeople(saved ?? []), [saved])
   const memberships = useMembershipMap()
   const scope = o.projectId && memberships.has(o.projectId) ? o.projectId : null
   const habits = useHabitsEnabled()
+  const me = useMe()
+  const prefs = useUserPrefsRow()
+  const daily = prefs?.daily_notes === true
   if (!o.enabled) return undefined
   return {
-    candidates: (query) => withHabits(linkCandidates(query, { tasks, projects, notes, scope, self: o.self, untitled: t('Untitled note') }), tasks, habits),
+    candidates: (query) => {
+      const rows = withHabits(linkCandidates(query, { tasks, projects, notes, people, scope, self: o.self, untitled: t('Untitled note') }), tasks, habits)
+      const day = dayCandidate(query, me, daily)
+      return day && `note:${day.id}` !== o.self ? [day, ...rows.filter((r) => r.id !== day.id)].slice(0, MAX_LINK_ROWS) : rows
+    },
     insert: (view, s, item) => {
-      view.dispatch(insertLink(view, s, item.kind, item.id, item.title))
-      view.focus()
+      if (!item.day) {
+        view.dispatch(insertLink(view, s, item.kind, item.id, item.title))
+        view.focus()
+        return
+      }
+      // A day's note (note-journal D3): written first when the day has none, then linked.
+      const day = item.day
+      void (async () => {
+        const id = await ensureDailyNote(day, prefs)
+        const cur = suggestKey.getState(view.state)?.active
+        if (!id || view.isDestroyed || !cur || cur.kind !== 'link') return
+        view.dispatch(insertLink(view, cur, 'note', id, item.title))
+        view.focus()
+      })()
     },
     create: (view, _s, title) => {
       void (async () => {
@@ -299,11 +362,12 @@ function focusAt(v: EditorView, input: true | string) {
   v.dispatch(input ? tr.insertText(input) : tr)
 }
 
-export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied }: {
+export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied, bar }: {
   note: NoteTarget
-  readOnly: boolean
-  copied?: boolean
+  readOnly: boolean; copied?: boolean
   onCopied?: () => void
+  /** A note page's place for the formatting bar, Insert first, at the foot of the page (notes-sheets D6); null until it is drawn. */
+  bar?: HTMLElement | null
   /** The outline (note-outline D2): 'auto' for a column when the `[data-outline-room]` around the note is wide; else the menu. */
   outline?: OutlinePlace
   /** Focus the editor when it mounts (the project note opens in place); a string puts the caret at the end and types it there (a daily note's first keystrokes, daily-notes D3). */
@@ -325,8 +389,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const [unreadable, setUnreadable] = useState(false)
   const [sizeNote, setSizeNote] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // While focused the notes read as an editor; at rest they are a quiet block of
-  // text, or one placeholder line when empty (ux-overhaul, "Task panel layout").
+  // While focused the notes read as an editor; at rest a quiet block of text, or one placeholder line (ux-overhaul).
   const [editing, setEditing] = useState(false)
   // Mod-k asks for the address in the app's link dialog; the editor applies the answer.
   const [linkAsk, setLinkAsk] = useState<{ current: string; answer: (href: string | null) => void } | null>(null)
@@ -339,8 +402,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const me = useMe()
   const picker = useRef<HTMLInputElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  // The Formatting toggle on a computer (notes-toolbar-desktop D1-D4); the row needs the view.
-  const formatting = useFormattingToggle('notes', !readOnly)
+  const insert = bar !== undefined // a note page: its bar in place of the row and its toggle
+  const formatting = useFormattingToggle('notes', !readOnly) // on a computer (notes-toolbar-desktop D1-D4); the row needs the view
   const rowId = `${useId()}-formatting`
   const [, setMounted] = useState(0)
   const [mentioned, projectId, workspace] = [useLatest(note.note_mentions), useLatest(note.project_id ?? null), useLatest(note.workspace_id ?? null)]
@@ -357,8 +420,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const linkTo = useLinkPicker({ self: `${entity}:${taskId}`, projectId: entity === 'project' ? taskId : note.project_id ?? null, enabled: !readOnly, save: (change, id, depth) => saveCreated('note')([change], [id], depth) })
   const source = useSourceMode(view, readOnly, () => onEscapeRef.current?.())
   const coarse = useMediaQuery('(pointer: coarse)')
-  // The formatting row sticks just under the page's own sticky header while a long note scrolls (#2014).
-  const rowTop = useNotesRowTop(frame, !readOnly)
+  const rowTop = useNotesRowTop(frame, !readOnly && !insert) // a task's row sticks under the page's sticky header (#2014)
   const { others, comments } = useWritingTogether(view, frame, entity === 'note' ? taskId : null, readOnly, note.project_id)
   const env: CommandEnv = {
     notes: isTask, members: members.length > 0, askLink, notify: (m) => chrome.notify(m),
@@ -454,9 +516,9 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
           setEditing(true)
           return false
         },
-        blur: () => {
+        blur: (_view, event) => {
           flush.current('now')
-          setEditing(false)
+          setEditing(ontoBar(event))
           return false
         },
       },
@@ -533,12 +595,13 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
 
   if (unreadable) return <UnreadableNote text={task.description ?? ''} />
   return (
-    <NotesCorner frame={frame} rowTop={rowTop} extra={presenceExtraRem(peopleIn(others).length)} formatting={formatting.offered || undefined} outlinePlace={outline.place} source={source.on} buttons={[
+    <NotesCorner frame={frame} rowTop={rowTop} extra={presenceExtraRem(peopleIn(others).length)} formatting={(formatting.offered && !insert) || undefined} outlinePlace={outline.place} source={source.on} buttons={[
       others.length > 0 && <PresenceAvatars key="presence" others={others} />,
-      readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && outline.element, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
+      readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && <Fragment key="outline">{outline.element}</Fragment>, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && !insert && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
     ]}>
       {outline.place === 'column' && !source.on && outline.element}
-      {!readOnly && !source.on && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={formatting.open} />}
+      {!readOnly && !source.on && !insert && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={formatting.open} />}
+      {!readOnly && !source.on && bar && <NoteBar slot={bar} id={rowId} view={view.current} env={env} writing={editing || menuOpen} onMenu={setMenuOpen} onLeave={() => setEditing(false)} />}
       <div ref={host} className="notes-host" data-notes-editing={editing || undefined} hidden={source.on} />
       {source.element}
       {chrome.overlays}
@@ -548,6 +611,22 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       {linkAsk && <LinkAsk ask={linkAsk} onDone={() => setLinkAsk(null)} />}
     </NotesCorner>
   )
+}
+
+/** From the text to its bar with Tab: the bar stays (notes-sheets D6). */
+const ontoBar = (e: Event) => !!((e as FocusEvent).relatedTarget as Element | null)?.closest?.('[data-note-bar]')
+
+/**
+ * A note page's bar (notes-sheets D6): Insert, then the formatting, drawn at the foot of the
+ * page. On a phone it shows while one writes, over the keyboard; the tab bar has the rest.
+ */
+function NoteBar({ slot, id, view, env, writing, onMenu, onLeave }: {
+  slot: HTMLElement; id: string; view: EditorView | null; env: CommandEnv; writing: boolean; onMenu: (open: boolean) => void; onLeave: () => void
+}) {
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  if (!desktop && !writing) return null
+  return createPortal(
+    <EditorToolbar id={id} view={view} env={env} visible onMenu={onMenu} always onLeave={onLeave} insert={(i) => <InsertButton view={view} env={env} tabIndex={i} onOpen={onMenu} />} />, slot)
 }
 
 /**
@@ -655,14 +734,21 @@ function linkClicks() {
     return a ? linkHrefAt(pv, a) : ''
   }
   const open = (event: Event, href: string) => { event.preventDefault(); openAppLink(href); return true }
+  // A press that opens the link: a plain one while the note is not being written in, or Ctrl/Cmd.
+  const press = (pv: EditorView, event: MouseEvent) => {
+    const a = (event.target as HTMLElement).closest?.('a')
+    pressed = a && pv.editable && event.button === 0 && ((!pv.hasFocus() && plain(event)) || event.metaKey || event.ctrlKey) ? a : null
+    if (!pressed) return false
+    event.preventDefault()
+    return true
+  }
   return {
-    mousedown: (pv: EditorView, event: MouseEvent) => {
-      const a = (event.target as HTMLElement).closest?.('a')
-      pressed = a && pv.editable && !pv.hasFocus() && plain(event) ? a : null
-      if (!pressed) return false
-      event.preventDefault()
-      return true
-    },
+    // Taken at the pointer's press, before the mouse events: a browser that restyles a link
+    // when it is pressed (Vivaldi's "Allow Text Selection in Links") makes the editor redraw
+    // it, and the press and the click then miss it (GitHub issue #3711). Cancelling the press
+    // also keeps the caret out and the focus where it was. A finger has its own taps.
+    pointerdown: (pv: EditorView, event: PointerEvent) => event.pointerType !== 'touch' && press(pv, event),
+    mousedown: press,
     click: (pv: EditorView, event: MouseEvent) => {
       const a = (event.target as HTMLElement).closest('a')
       const away = !!a && a === pressed && plain(event)

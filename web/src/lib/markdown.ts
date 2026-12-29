@@ -4,7 +4,7 @@
 // fenced code blocks, [links](https://…) and bare https:// links, bulleted,
 // numbered and check lists, > block quotes, pipe tables, images that name an
 // attachment (`![alt](attachment:<id>)`), links to a task, note or project of the
-// app (`?task=<id>`, `?note=<id>`, `?project=<id>`, note-links D1) and
+// app (`?task=<id>`, `?note=<id>`, `?project=<id>`, `?person=<id>`, note-links D1) and
 // @mentions the caller can resolve.
 //
 // The parser produces plain data; the React renderer (app/Markdown.tsx) turns it
@@ -16,6 +16,7 @@
 // address: `![x](https://…)` is a link named x. No dependency.
 
 import { isAppLink } from './appLinkGrammar'
+import type { LinkKind } from './noteLinkGrammar'
 
 export type Inline =
   | { t: 'text'; v: string }
@@ -23,8 +24,8 @@ export type Inline =
   | { t: 'em' | 'strong' | 'strike'; c: Inline[] }
   /** `app`: a link into another app (app-links D3), clickable only for a viewer who allowed its scheme. */
   | { t: 'link'; href: string; c: Inline[]; app?: true }
-  /** A link to a task, note or project of this app (Make subtask, note-links D1). */
-  | { t: 'ref'; kind: 'task' | 'note' | 'project'; id: string; c: Inline[] }
+  /** A link to a task, note, project or person of this app (Make subtask, note-links D1). */
+  | { t: 'ref'; kind: LinkKind; id: string; c: Inline[] }
   /** `@token` of a member the caller resolved. */
   | { t: 'mention'; v: string }
   | { t: 'br' }
@@ -38,6 +39,8 @@ export type Block =
   | { t: 'table'; align: (string | null)[]; head: Inline[][]; rows: Inline[][][] }
   /** An embedded attachment of the same task (resolved by the renderer). */
   | { t: 'img'; id: string; alt: string }
+  /** Another note shown in place, `![Title](?note=<id>)` alone on a line; `Title#Heading` shows one section (note-embeds D1). */
+  | { t: 'embed'; id: string; label: string }
 
 /** What the caller can resolve while parsing: mention tokens of members. */
 export interface MarkdownOptions {
@@ -47,8 +50,9 @@ export interface MarkdownOptions {
 const LIST = /^ {0,3}([-*+]|(\d{1,9})[.)])\s+(.*)$/
 const FENCE = /^ {0,3}(```+|~~~+)\s*([^`\s]*)/
 const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)\s*$/
+const EMBED = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(\?note=([A-Za-z0-9_-]+)\)\s*$/
 const RULE_CELL = /^:?-+:?$/
-const REF_HREF = /^\?(task|note|project)=([A-Za-z0-9_-]+)$/
+const REF_HREF = /^\?(task|note|project|person)=([A-Za-z0-9_-]+)$/
 
 /**
  * The rel of every link written by a user (comments, notes): no referrer, no
@@ -160,6 +164,12 @@ export function parseMarkdown(src: string, depth = 0, opts: MarkdownOptions = {}
       i++
       continue
     }
+    const embed = EMBED.exec(line)
+    if (embed) {
+      out.push({ t: 'embed', id: embed[2], label: embed[1].replace(/\\(.)/g, '$1') })
+      i++
+      continue
+    }
     if (isTableStart(lines, i)) {
       const align = cells(lines[i + 1]).map((c) => (c.startsWith(':') && c.endsWith(':') ? 'center' : c.startsWith(':') ? 'left' : c.endsWith(':') ? 'right' : null))
       const row = (l: string) => align.map((_, k) => inline(cells(l)[k] ?? ''))
@@ -255,7 +265,7 @@ export function parseInline(s: string, depth = 0, opts: MarkdownOptions = {}): I
         const app = !href && isAppLink(target)
         const label = parseInline(s.slice(at + 1, close), depth + 1, opts)
         flush()
-        if (ref) out.push({ t: 'ref', kind: ref[1] as 'task', id: ref[2], c: label })
+        if (ref) out.push({ t: 'ref', kind: ref[1] as LinkKind, id: ref[2], c: label })
         else if (href) out.push({ t: 'link', href, c: label })
         else if (app) out.push({ t: 'link', href: target, c: label, app: true })
         else out.push(...label)

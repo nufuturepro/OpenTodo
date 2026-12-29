@@ -8,6 +8,7 @@ import { lazy } from '../lib/lazy'
 import { isAudio } from '../lib/attachments'
 import { useEmbeddedImage } from '../lib/embeds'
 import { t } from '../lib/i18n'
+import type { LinkKind } from '../lib/noteLinkGrammar'
 import { linkedReferencesLoaded, loadLinkedReferences, type LinkedReferencesProps } from './linkedRefsChunk'
 import { ImagePlaceholder, MarkdownView, type MarkdownEmbeds, type MarkdownProps } from './MarkdownView'
 
@@ -19,7 +20,7 @@ export function Markdown(props: MarkdownProps) {
 
 // Internal links load with a small chunk of their own (note-links D2): the stored text shows until then.
 const RefLinkLazy = lazy(() => import('./RefChip'))
-function RefLink(props: { kind: 'task' | 'note' | 'project'; id: string; children: ReactNode }) {
+function RefLink(props: { kind: LinkKind; id: string; children: ReactNode }) {
   return <Suspense fallback={props.children}><RefLinkLazy {...props} /></Suspense>
 }
 
@@ -47,4 +48,10 @@ export function EmbeddedImage({ id, alt, taskId, altEditor, onTranscribe, onTidy
   return <><ImagePlaceholder text={text} alt={alt} state={s.kind} locked={s.kind === 'locked'} />{altEditor}</>
 }
 
-const EMBEDS: MarkdownEmbeds = { Image: EmbeddedImage, RefLink }
+// Another note shown in place (note-embeds): a chunk of its own; the label shows until then.
+const NoteEmbedLazy = lazy(() => import('./NoteEmbed'))
+function NoteEmbed(props: { id: string; label: string }) {
+  return <Suspense fallback={<p className="note-embed" data-note-embed={props.id}>{props.label}</p>}><NoteEmbedLazy {...props} /></Suspense>
+}
+
+const EMBEDS: MarkdownEmbeds = { Image: EmbeddedImage, RefLink, Note: NoteEmbed }

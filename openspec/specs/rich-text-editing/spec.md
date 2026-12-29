@@ -370,7 +370,7 @@ A read of a task, project or note through the REST API SHALL return `body_versio
 - **THEN** the response is 409 `note_ahead`, nothing is written, and an append to the same note is still accepted
 
 ### Requirement: Outline of a note
-A task note, project note or standalone note with 3 or more top-level headings SHALL show its outline: the headings of levels 1 to 3 in document order, indented by level, with the heading currently at the top of the reading area marked and announced as the current location. Choosing a heading SHALL scroll the note to it and, in a note the user may edit, put the caret at its start. When the note's column is at least 52 rem wide the outline SHALL be a column beside the note that stays in view while the note scrolls, inside the existing scroller and never as a scroll region of its own; otherwise, and always in the docked task panel and in project notes, it SHALL be an **Outline** button in the note's top corner opening a menu of the headings. Notes with fewer than 3 headings SHALL show neither. The outline SHALL follow local and remote edits at once, SHALL work offline and on encrypted accounts from the local, decrypted document, and SHALL not be stored or synced, so offline behaviour and convergence of notes are unchanged.
+A task note, project note or standalone note with 3 or more top-level headings SHALL show its outline: the headings of levels 1 to 3 in document order, indented by level, with the heading currently at the top of the reading area marked and announced as the current location. Choosing a heading SHALL scroll the note to it and, in a note the user may edit, put the caret at its start. When the note's column is at least 52 rem wide the outline SHALL be a column beside the note that stays in view while the note scrolls, inside the existing scroller and never as a scroll region of its own; on the page of a standalone or daily note that column SHALL be one short mark for each heading, longer for a higher level, whose names show while the pointer or the focus is on it and are always there for assistive technology; otherwise, and always in the docked task panel and in project notes, it SHALL be an **Outline** button in the note's top corner opening a menu of the headings. Notes with fewer than 3 headings SHALL show neither. The outline SHALL follow local and remote edits at once, SHALL work offline and on encrypted accounts from the local, decrypted document, and SHALL not be stored or synced, so offline behaviour and convergence of notes are unchanged.
 
 #### Scenario: Jump to a section
 - **WHEN** a standalone note on a 1440 px screen has the headings "Flights", "Hotels" and "Days" and the user chooses "Days" in the outline column
@@ -391,6 +391,10 @@ A task note, project note or standalone note with 3 or more top-level headings S
 #### Scenario: Read-only
 - **WHEN** a viewer of a shared project chooses a heading in a project note's outline
 - **THEN** the note scrolls to the heading and focus moves to it, and the note stays read-only
+
+#### Scenario: Marks beside a note's page
+- **WHEN** the user points at the marks beside the note "Trip to Lisbon", which has four headings, on a 1440 px screen
+- **THEN** the four headings are listed beside their marks, the current one marked, and they go when the pointer leaves
 
 ### Requirement: Outline from the keyboard
 While a note with an outline has focus, `Ctrl+Shift+O` (`⌘+Shift+O` on a Mac) SHALL move focus to the outline column or open the outline menu; ↑ and ↓ SHALL move between headings, Home and End to the first and last, Enter SHALL go to the focused heading and Esc SHALL return focus to the note where it was. The shortcut SHALL be registered in the keyboard registry's editing section without a conflict and listed in the cheat sheet.
@@ -676,3 +680,102 @@ While the formatting row is shown (on a coarse pointer while the editor has focu
 #### Scenario: A wrapped bullet
 - **WHEN** a bullet's text wraps onto a second line
 - **THEN** the second line starts exactly under the first line's first letter
+
+### Requirement: Formulas and diagrams are drawn
+
+A fenced code block whose language is `math`, `latex` or `tex` SHALL be drawn as a display formula, and one whose language is `mermaid` SHALL be drawn as a diagram, wherever notes Markdown is rendered (a note, a task's notes, a comment, a public note page). There the drawing SHALL replace the source, and the block's Copy control SHALL copy the source.
+
+#### Scenario: A formula in a note
+- **WHEN** a note contains a fenced block with language `math` and the text `a^2 + b^2 = c^2`
+- **THEN** the note shows the formula drawn, and Copy on the block copies `a^2 + b^2 = c^2`
+
+#### Scenario: A diagram on a public note page
+- **WHEN** a published note contains a `mermaid` block `flowchart LR; Measure --> Fit`
+- **THEN** the page shows two boxes joined by an arrow
+
+### Requirement: Formulas and diagrams while writing
+
+In the editor the source of a formula or diagram block SHALL stay editable and the drawing SHALL be shown under it, redrawn after typing pauses. The slash menu SHALL offer **Formula** and **Diagram**, each inserting such a block with a short example.
+
+#### Scenario: A diagram while writing
+- **WHEN** the user types a `mermaid` block `flowchart LR; Measure --> Order --> Fit` in the editor and pauses
+- **THEN** a diagram with three boxes joined by arrows shows under the source, and the source can still be edited
+
+#### Scenario: Slash command
+- **WHEN** the user picks Diagram from the slash menu
+- **THEN** a `mermaid` block with a short example is inserted and its diagram is drawn
+
+### Requirement: A formula or diagram that cannot be drawn
+
+A source that cannot be drawn SHALL show one line saying the formula or diagram could not be drawn, with the source visible.
+
+#### Scenario: Broken formula
+- **WHEN** a `math` block holds `\frac{1}{`
+- **THEN** the block shows "Could not draw this formula" and its source
+
+### Requirement: Drawing stays on the device
+
+The stored text SHALL be the fenced block as written, so sync, offline editing, convergence, exports and other Markdown readers are unchanged. Drawing SHALL happen on the device, SHALL make no network request, and its code SHALL load only when a block needs it.
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the drawing code is in the app's cache
+- **THEN** formulas and diagrams draw as they do online, and edits to their source sync later like any note text
+
+#### Scenario: First load
+- **WHEN** the app starts on a screen with no formula or diagram
+- **THEN** neither drawing library is loaded
+
+### Requirement: Callouts
+
+A quote whose first line starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` (any letter case) SHALL be drawn as a callout of that kind, with the kind's icon and name and the marker hidden, wherever notes Markdown is rendered. The stored text SHALL stay the Markdown as written.
+
+#### Scenario: A warning in a note
+- **WHEN** a note contains `> [!WARNING]` followed by `> The fitters come on Tuesday.`
+- **THEN** the note shows a Warning callout with that sentence, and the API returns the same two lines
+
+#### Scenario: An ordinary quote
+- **WHEN** a quote does not start with a marker
+- **THEN** it is drawn as a quote
+
+### Requirement: Callouts while writing
+
+In the editor a quote that starts with a marker SHALL be drawn as a callout while the user writes, the marker shown as the kind's name except while the caret is inside it. The slash menu SHALL offer **Callout**, **Tip** and **Warning**, each turning the current line into a callout of that kind.
+
+#### Scenario: Slash command
+- **WHEN** the user picks Tip from the slash menu on the line `Measure twice`
+- **THEN** the line becomes a Tip callout and the note saves `> [!TIP]` and `> Measure twice` on two lines
+
+### Requirement: Drawn markup holds nothing active
+
+The markup of a drawn formula or diagram SHALL pass through a sanitizer independent of the drawing library before it is shown, and SHALL keep no script, event handler, link, frame, form or outside resource. A diagram's own settings line SHALL NOT change its styles, theme or label markup.
+
+#### Scenario: A diagram library lets something through
+- **WHEN** the diagram library returns markup with a `javascript:` link, an event handler, an image or a script
+- **THEN** the drawing is shown without them
+
+#### Scenario: A diagram sets its own CSS
+- **WHEN** a `mermaid` block starts with an `%%{init}%%` line that sets `themeCSS` or turns on HTML labels
+- **THEN** the diagram is drawn with the app's own styles and plain labels
+
+#### Scenario: A diagram style points outside
+- **WHEN** a `mermaid` block styles a shape with `url(/somewhere)`
+- **THEN** the drawing loads nothing, and references inside the drawing such as arrowheads stay
+
+#### Scenario: A formula keeps its MathML
+- **WHEN** a formula is drawn
+- **THEN** its MathML for screen readers is kept
+
+### Requirement: Out of a heading without a keyboard
+Heading 1, 2 or 3 chosen from the editor's menus on a heading of that level SHALL make the line normal text, and on any other line a heading of that level. The menus SHALL offer **Normal text**, as `Ctrl+Alt+0` does, only while the caret's line is a heading or a code block. It is an ordinary note edit: applied offline at once, converging like any block change.
+
+#### Scenario: A second tap takes the heading off
+- **WHEN** the caret is in the line "Groceries", and the user chooses Heading 1 twice
+- **THEN** the note reads `# Groceries` after the first and `Groceries` after the second
+
+#### Scenario: Normal text
+- **WHEN** the caret is in the heading "Groceries" and the user opens More in the formatting row
+- **THEN** Normal text is offered, and choosing it leaves the line `Groceries`
+
+#### Scenario: Not offered on normal text
+- **WHEN** the caret is in a paragraph
+- **THEN** Normal text is not offered

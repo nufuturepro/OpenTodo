@@ -26,12 +26,13 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (28 of 40) |
 | `external-security-review` | A threat model and disclosure policy; an independent security review is optional, depending on funding | In progress (38 of 44) |
 | `caldav-verified` | CalDAV verified on real clients | In progress (6 of 16) |
-| `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (18 of 27) |
+| `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (19 of 28) |
+| `server-linux-repository` | The server in a signed APT and RPM repository at `packages.open-todo.app`, so it updates with the system; waits for the storage account | In progress (3 of 6) |
 | `play-production` | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | In progress (15 of 18) |
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
 | `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
 | `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (9 of 29) |
-| `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (2 of 22) |
+| `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (15 of 22) |
 | `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | In progress (18 of 21) |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |
 | `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | Shipped in 1.17 |
@@ -46,6 +47,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | In progress (4 of 5) |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
 | `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
+| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | In progress (8 of 9) |
 | `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped in 1.18 |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | In progress (2 of 3) |
@@ -62,6 +64,27 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `agent-accounts` | Human-owned, non-interactive agent accounts that authenticate with `agent`-scoped tokens, join shared projects as assignable members, and stay within a task-and-comment capability ceiling | In progress (7 of 8) |
 | `ai-settings-clarity` | Settings → AI starts from what you want to do: an overview of the assistant, AI apps and agent accounts, "What AI may do" wherever access is given, a guided New agent, and plain names | Shipped in 1.18 |
 | `a2a-dispatch` | Outbound A2A v1.0 delegation of tasks assigned to an agent account, with status polling, results written back as comments, human follow-up replies, and cancellation | In progress (19 of 20) |
+| `people` | The people you keep, beside your tasks: a private page for each with what you wait for, what to talk about and what to do; off by default | Shipped in 0.1 |
+| `people-in-meetings` | The saved people in a calendar event with what is open with each, and the next meetings on their page | Shipped in 1.32 |
+| `people-address-book` | Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | Shipped in 1.32 |
+| `people-in-touch` | Birthdays and gift ideas, circles with a rhythm, and whom to hear from in Today | Shipped in 1.32 |
+| `people-orbit` | Everyone around you, people by place, ties and details of your own | Shipped in 1.32 |
+| `people-in-notes` | Link a note to someone with `[[`, and see the notes about them on their page | Shipped in 1.32 |
+| `people-import` | Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | Shipped in 1.32 |
+| `people-loans` | What you lent to someone and borrowed from them, with the day it should be back | Shipped in 1.33 |
+| `people-monica` | Bring in everything from Monica, with notes, ties, reminders and money owed | Shipped in 1.33 |
+| `people-smart` | Circles that fill themselves, such as friends in Berlin you have not heard from in three months | Shipped in 1.33 |
+| `people-update` | Importing contacts again shows what changed for the people already here, and you choose what to take over | Shipped in 1.33 |
+| `people-one-design` | What matters about a person comes first, and People looks like one place | Shipped in 1.32 |
+| `people-briefing` | Today's meetings with people you keep, and what is good to know before each | Shipped in 1.32 |
+| `people-merge` | Find the same person saved twice and make them one | Shipped in 1.32 |
+| `people-on-phone` | People in the phone's contacts, both ways (CardDAV) | Shipped in 1.32 |
+| `people-day-reminders` | A reminder before a birthday or another date of a person | Shipped in 1.32 |
+| `people-vcard` | Export people as vCards | Shipped in 1.32 |
+| `people-archive` | Archive a person, and note when somebody died | Shipped in 1.32 |
+| `people-rhythm` | How often to hear from one person, whatever their circles say, and a pause | Shipped in 1.32 |
+| `people-search` | Find a person from the command bar and open their page | Shipped in 1.32 |
+| `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped in 1.32 |
 
 ## Next
 
@@ -130,7 +153,9 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `completed-view-review` | Completed for reviews: narrow to projects, group by project, search, and done rows without a strikethrough | Shipped in 1.5 |
 | `quick-add-links` | A link typed or pasted into quick add becomes a link attachment, with a chip like a date's | Shipped in 1.7 |
 | `row-link` | A task's first link opens from the end of its row, without opening the task | Shipped in 1.17 |
+| `caldav-web-url` | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | Shipped in 1.25 |
 | `completed-in-place` | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | In progress (5 of 7) |
+| `completed-everywhere` | Every list ends with its completed tasks in a folded group, hidden or shown per list in Display options, synced | Shipped in 1.31 |
 | `detailed-row-notes` | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | In progress (3 of 5) |
 | `quick-add-assignee` | `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | Shipped in 1.16 |
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
@@ -176,6 +201,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `simplified-chinese` | Simplified Chinese (简体中文) | Shipped in 0.23 |
 | `japanese` | Japanese (日本語) as a community language, reviewed by a native speaker | In progress (8 of 9) |
 | `arabic-rtl` | Arabic (العربية) as a community language, and the app laid out right to left | In progress (16 of 17) |
+| `catalan` | Catalan (Català) as a community language, with quick add in Catalan | Shipped in 1.22 |
+| `catalan-everywhere` | Catalan on every surface (emails, channels, extension, Android, iOS), as a maintained language | In progress (7 of 8) |
 | `priority-names` | Rename the four priorities | Shipped in 1.4 |
 
 ## 1.0 "Trust"
@@ -286,6 +313,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `project-icons-in-ui` | Project icons appear at existing project marks across the app and beside tinted project group names | Shipped in 1.5 |
 | `task-group-separators` | Wide One line and Detailed lists show a faint separator between top-level task groups | Shipped in 1.6 |
 | `p3-completion-outline` | Open P3 tasks use an empty blue completion circle | Shipped in 1.7 |
+| `priority-row-details` | Choose whether One line and Detailed rows show priority details while keeping the priority circle and accessible announcement | Shipped in 1.25 |
 | `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (5 of 22) |
 | `close-the-day-wizard` | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | Shipped in 1.13 |
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
@@ -368,7 +396,12 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
 | `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
+| `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | In progress (5 of 7) |
+| `native-row-menu` | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | In progress (4 of 6) |
+| `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | In progress (7 of 9) |
+| `native-list-menus` | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | In progress (6 of 8) |
 | `native-default` | Native screens on by default in the Android and iOS apps; the switch stays as the way back | Shipped in 1.24 |
+| `native-row-details` | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | In progress (5 of 7) |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
 <!-- roadmap:end -->
